@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="150" viewBox="0 0 160 50" role="img" aria-label="O Chico: uma pílula preta com dois olhos claros que piscam">
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0.4" stop-color="#F4F6F8" stop-opacity="0.31"/>
+      <stop offset="1" stop-color="#F4F6F8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="20" y="8" width="120" height="34" rx="17" fill="#000" stroke="#1F1F1F"/>
+  <g fill="url(#glow)">
+    <ellipse cx="64" cy="25" rx="12" ry="16"/>
+    <ellipse cx="96" cy="25" rx="12" ry="16"/>
+  </g>
+  <g fill="#F4F6F8">
+    <ellipse cx="64" cy="25" rx="7" ry="11">
+      <animate attributeName="ry" dur="5s" repeatCount="indefinite" values="11;11;0.6;11;11" keyTimes="0;0.9;0.916;0.936;1"/>
+    </ellipse>
+    <ellipse cx="96" cy="25" rx="7" ry="11">
+      <animate attributeName="ry" dur="5s" repeatCount="indefinite" values="11;11;0.6;11;11" keyTimes="0;0.9;0.916;0.936;1"/>
+    </ellipse>
+  </g>
+</svg>
