@@ -1,6 +1,7 @@
 <Window x:Class="ChicoAI.App.Views.ChicoWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chat="clr-namespace:ChicoAI.App.Views.Chat"
         xmlns:config="clr-namespace:ChicoAI.App.Views.Config"
         xmlns:controls="clr-namespace:ChicoAI.App.Views.Controls"
         xmlns:models="clr-namespace:ChicoAI.App.Models"
@@ -18,6 +19,7 @@
 
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding CollapseCommand}" />
+        <KeyBinding Key="Space" Modifiers="Control" Command="{Binding OpenChatCommand}" />
     </Window.InputBindings>
 
     <Window.ContextMenu>
@@ -29,7 +31,7 @@
 
     <!--
         O Stage tem sempre a mesma largura e fica preso à esquerda. Assim, quando a janela cresce
-        ou encolhe para as configurações, nada muda de lugar e o que está atrás não aparece.
+        ou encolhe para um painel, nada muda de lugar e o que está atrás não aparece.
     -->
     <Grid x:Name="Stage" HorizontalAlignment="Left">
         <Grid x:Name="Island"
@@ -41,104 +43,148 @@
               MouseEnter="OnIslandMouseEnter"
               PreviewMouseLeftButtonDown="OnIslandMouseDown"
               PreviewMouseMove="OnIslandMouseMove">
-            <!-- O tamanho escolhido nas configurações. O painel grande não muda de tamanho. -->
+            <!-- O tamanho escolhido nas configurações. Os painéis não mudam de tamanho. -->
             <Grid.LayoutTransform>
                 <ScaleTransform x:Name="IslandScale" />
             </Grid.LayoutTransform>
 
-            <Button Command="{Binding ToggleExpansionCommand}"
-                    AutomationProperties.Name="Mostrar ou esconder as opções do Chico">
+            <!-- O fundo. Na pílula, clicar nele a abre. Aberta, ele só serve para arrastar. -->
+            <Button Command="{Binding ExpandCommand}"
+                    AutomationProperties.Name="Mostrar as opções do Chico">
                 <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource PillButton}">
+                        <Setter Property="IsTabStop" Value="False" />
                         <Style.Triggers>
-                            <!-- No painel de configurações, o fundo não é um botão. -->
+                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Pill}">
+                                <Setter Property="IsTabStop" Value="True" />
+                            </DataTrigger>
+                            <!-- Em um painel, o fundo não é um botão. -->
+                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
                                 <Setter Property="IsEnabled" Value="False" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </Button.Style>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <!-- Os olhos ficam na parte de cima mesmo com o painel grande. -->
-                        <RowDefinition Height="1000*" MaxHeight="{x:Static views:IslandMetrics.ExpandedPillHeight}" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <Rectangle x:Name="IslandBackground"
-                               Grid.RowSpan="2"
-                               RadiusX="{x:Static views:IslandMetrics.PillRadius}"
-                               RadiusY="{x:Static views:IslandMetrics.PillRadius}"
-                               Fill="{StaticResource PillBackgroundBrush}">
-                        <Rectangle.Style>
-                            <Style TargetType="Rectangle">
-                                <Setter Property="Stroke" Value="{StaticResource PillOutlineBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
-                                        <Setter Property="Stroke" Value="{StaticResource ButtonPressedBrush}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
-                                        <Setter Property="Stroke" Value="{x:Null}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Rectangle.Style>
-                    </Rectangle>
-                    <controls:EyesControl State="{Binding State}"
-                                          FollowsMouse="{Binding Settings.FollowMouse, Mode=OneWay}"
-                                          CanBlink="{Binding Settings.Blink, Mode=OneWay}">
-                        <controls:EyesControl.Style>
-                            <Style TargetType="controls:EyesControl">
-                                <Style.Triggers>
-                                    <!-- O painel de configurações tem os próprios olhos no cabeçalho. -->
-                                    <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
-                                        <Setter Property="Visibility" Value="Hidden" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </controls:EyesControl.Style>
-                    </controls:EyesControl>
-                </Grid>
-            </Button>
-
-            <!-- Fora do botão da pílula, para clicar em uma opção não recolher a ilha. -->
-            <Grid x:Name="Options" Margin="10,0" Opacity="0">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="IsEnabled" Value="False" />
-                        <Setter Property="IsHitTestVisible" Value="False" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Open}">
-                                <Setter Property="IsEnabled" Value="True" />
-                                <Setter Property="IsHitTestVisible" Value="True" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <Button HorizontalAlignment="Left" Command="{Binding ToggleMicrophoneCommand}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
-                            <Setter Property="Content" Value="&#xE720;" />
-                            <Setter Property="AutomationProperties.Name" Value="Mutar microfone" />
+                <Rectangle x:Name="IslandBackground"
+                           RadiusX="{x:Static views:IslandMetrics.PillRadius}"
+                           RadiusY="{x:Static views:IslandMetrics.PillRadius}"
+                           Fill="{StaticResource PillBackgroundBrush}">
+                    <Rectangle.Style>
+                        <Style TargetType="Rectangle">
+                            <Setter Property="Stroke" Value="{StaticResource PillOutlineBrush}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsMicrophoneMuted}" Value="True">
-                                    <Setter Property="Content" Value="&#xF781;" />
-                                    <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
-                                    <Setter Property="AutomationProperties.Name" Value="Desmutar microfone" />
+                                <!-- Só a pílula responde ao mouse, porque só nela o fundo inteiro é clicável. -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Pill}" />
+                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Stroke" Value="{StaticResource ButtonPressedBrush}" />
+                                </MultiDataTrigger>
+                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
+                                    <Setter Property="Stroke" Value="{x:Null}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
+                                    <Setter Property="Stroke" Value="{x:Null}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </Button.Style>
-                </Button>
+                    </Rectangle.Style>
+                </Rectangle>
+            </Button>
 
+            <!-- Os botões da pílula aberta -->
+            <Grid x:Name="Options" Margin="8" Opacity="0" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button Style="{StaticResource CircleButton}"
+                            Content="&#xE8BD;"
+                            Command="{Binding OpenChatCommand}"
+                            AutomationProperties.Name="Chat" />
+                    <Button Margin="6,0,0,0"
+                            Style="{StaticResource CircleButton}"
+                            Command="{Binding ToggleMicrophoneCommand}"
+                            AutomationProperties.Name="Mutar ou desmutar o microfone">
+                        <TextBlock Style="{StaticResource MicrophoneIcon}" />
+                    </Button>
+                </StackPanel>
                 <Button HorizontalAlignment="Right"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource CircleButton}"
                         Content="&#xE713;"
                         Command="{Binding OpenConfigCommand}"
                         AutomationProperties.Name="Configurações" />
             </Grid>
 
             <!-- Enquanto está Collapsed, o WPF não cria o painel. Ele nasce na primeira abertura. -->
+            <ContentControl x:Name="ChatPanel"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top"
+                            Focusable="False"
+                            Opacity="0"
+                            Visibility="Collapsed"
+                            Content="{Binding Chat}">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate>
+                        <chat:ChatView />
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+
+            <!-- Os olhos ficam na parte de cima mesmo com um painel aberto. -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1000*" MaxHeight="{x:Static views:IslandMetrics.ExpandedPillHeight}" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Button x:Name="EyesButton"
+                        Width="72"
+                        HorizontalAlignment="Center"
+                        Command="{Binding CollapseCommand}"
+                        AutomationProperties.Name="Recolher o Chico">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PillButton}">
+                            <Setter Property="FocusVisualStyle" Value="{StaticResource TextButtonFocus}" />
+                            <Style.Triggers>
+                                <!-- Na pílula, o clique passa pelos olhos e chega ao fundo, que a abre. -->
+                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Pill}">
+                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                    <Setter Property="IsTabStop" Value="False" />
+                                </DataTrigger>
+                                <!-- O painel de configurações tem os próprios olhos no cabeçalho. -->
+                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
+                                    <Setter Property="Visibility" Value="Hidden" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <!-- O fundo transparente faz o espaço entre os olhos também receber o clique. -->
+                    <Grid Background="Transparent">
+                        <controls:EyesControl State="{Binding State}"
+                                              FollowsMouse="{Binding Settings.FollowMouse, Mode=OneWay}"
+                                              CanBlink="{Binding Settings.Blink, Mode=OneWay}">
+                            <controls:EyesControl.Style>
+                                <Style TargetType="controls:EyesControl">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Open}">
+                                            <Setter Property="IsEngaged" Value="True" />
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.OpenEyeSize}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
+                                            <Setter Property="IsEngaged" Value="True" />
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
+                                            <Setter Property="LooksDown" Value="{Binding Chat.IsWriting}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </controls:EyesControl.Style>
+                        </controls:EyesControl>
+                    </Grid>
+                </Button>
+            </Grid>
+
+            <!-- Também só nasce na primeira abertura. -->
             <ContentControl x:Name="ConfigPanel"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"

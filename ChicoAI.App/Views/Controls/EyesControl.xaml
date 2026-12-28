@@ -30,6 +30,14 @@
                         </VisualStateGroup.Transitions>
 
                         <VisualState x:Name="Idle" />
+                        <!-- Ocioso com o Chico aberto: só a cor muda. -->
+                        <VisualState x:Name="Engaged">
+                            <Storyboard>
+                                <ColorAnimation Storyboard.TargetName="Oval" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="{StaticResource ListeningEyesColor}" Duration="0" />
+                                <ColorAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="(Shape.Fill).(GradientBrush.GradientStops)[0].(GradientStop.Color)" To="{StaticResource ListeningGlowColor}" Duration="0" />
+                                <ColorAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="(Shape.Fill).(GradientBrush.GradientStops)[1].(GradientStop.Color)" To="{StaticResource ListeningGlowEdgeColor}" Duration="0" />
+                            </Storyboard>
+                        </VisualState>
                         <VisualState x:Name="Listening">
                             <Storyboard>
                                 <ColorAnimation Storyboard.TargetName="Oval" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="{StaticResource ListeningEyesColor}" Duration="0" />
@@ -157,7 +165,15 @@
                 <TranslateTransform x:Name="Gaze" />
             </TransformGroup>
         </StackPanel.RenderTransform>
-        <ContentControl x:Name="LeftEye" Margin="0,0,18,0" />
-        <ContentControl x:Name="RightEye" />
+        <ContentControl x:Name="LeftEye" Margin="0,0,18,0" RenderTransformOrigin="0.5,0.5">
+            <ContentControl.RenderTransform>
+                <ScaleTransform x:Name="LeftEyeScale" />
+            </ContentControl.RenderTransform>
+        </ContentControl>
+        <ContentControl x:Name="RightEye" RenderTransformOrigin="0.5,0.5">
+            <ContentControl.RenderTransform>
+                <ScaleTransform x:Name="RightEyeScale" />
+            </ContentControl.RenderTransform>
+        </ContentControl>
     </StackPanel>
 </UserControl>

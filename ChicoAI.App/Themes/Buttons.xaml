@@ -63,6 +63,42 @@
         </Setter>
     </Style>
 
+    <!-- Botão redondo da pílula aberta: maior e sempre com fundo. -->
+    <Style x:Key="CircleButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Backdrop" Background="{StaticResource ButtonHoverBrush}" CornerRadius="22">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Backdrop" Property="Background" Value="{StaticResource ButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Backdrop" Property="Background" Value="{StaticResource DividerBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- O mesmo microfone na pílula e no chat. A escolha é uma só, guardada no ChicoViewModel. -->
+    <Style x:Key="MicrophoneIcon" TargetType="TextBlock">
+        <Setter Property="Text" Value="&#xE720;" />
+        <Setter Property="Foreground" Value="{StaticResource MicrophoneOnBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DataContext.IsMicrophoneMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                <Setter Property="Text" Value="&#xF781;" />
+                <Setter Property="Foreground" Value="{StaticResource MicrophoneMutedBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="TextButtonFocus">
         <Setter Property="Control.Template">
             <Setter.Value>

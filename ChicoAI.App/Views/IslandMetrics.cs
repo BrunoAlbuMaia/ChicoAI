@@ -1,3 +1,5 @@
+using System.Windows;
+
 namespace ChicoAI.App.Views;
 
 /// <summary>Medidas da pílula e do painel, usadas pela janela, pelo XAML e pelas animações.</summary>
@@ -9,13 +11,18 @@ public static class IslandMetrics
 
     public const double ListeningPillWidth = 144;
 
-    public const double ExpandedPillWidth = 240;
-    public const double ExpandedPillHeight = 52;
-    public const double ExpandedPillRadius = 26;
+    public const double ExpandedPillWidth = 320;
+    public const double ExpandedPillHeight = 60;
+    public const double ExpandedPillRadius = 30;
 
     public const double PanelWidth = 760;
     public const double PanelHeight = 500;
     public const double PanelRadius = 32;
+
+    public const double ChatWidth = 360;
+    public const double ChatHeight = 480;
+    private const double ChatMargin = 16;
+    public const double ChatBubbleMaxWidth = (ChatWidth - 2 * ChatMargin) * 0.85;
 
     public const double SmallScale = 0.85;
     public const double MaxScale = 1.25;
@@ -23,6 +30,12 @@ public static class IslandMetrics
     // Folga para a animação passar do ponto e voltar sem ser cortada pela janela.
     private const double PillHorizontalMargin = 12;
     private const double PillVerticalMargin = 8;
+
+    public static readonly Thickness ChatPadding = new(ChatMargin);
+
+    // Os olhos têm o próprio tamanho em repouso, 14 x 22, no EyesControl.
+    public static readonly Size OpenEyeSize = new(16, 22);
+    public static readonly Size ChatEyeSize = new(14, 18);
 
     // A janela pequena comporta a pílula no maior tamanho, centralizada no palco.
     public const double SmallWidth = PanelWidth / 2 + (ExpandedPillWidth / 2 + PillHorizontalMargin) * MaxScale;

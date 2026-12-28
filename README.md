@@ -11,12 +11,12 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 </div>
 
 > [!NOTE]
-> O Chico está em desenvolvimento. Por enquanto existe só a interface: ele ainda não conversa, não usa IA e não ouve o microfone.
+> O Chico está em desenvolvimento. Por enquanto existe só a interface: o chat responde com frases de exemplo, sem IA, e o microfone é só visual.
 
 ## O que ele já faz
 
 - Segue o mouse com os olhos, pisca e dorme quando fica sem uso.
-- Cresce ao ser clicado e mostra as opções.
+- Cresce ao ser clicado e mostra o chat, o microfone e as configurações.
 - Pode ser arrastado pela tela.
 - Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
 - Fica perto do relógio, sem ocupar a barra de tarefas.
@@ -42,7 +42,9 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 |---|---|
 | Mostrar as opções | Clique no Chico |
 | Abrir as configurações | Clique na engrenagem |
-| Recolher ou fechar o painel | Aperte `Esc` |
+| Abrir o chat | Clique no balão, ou `Ctrl+Espaço` com o Chico em foco |
+| Enviar ou quebrar a linha | `Enter` ou `Shift+Enter` |
+| Recolher | Aperte `Esc` ou clique nos olhos |
 | Mudar de lugar | Arraste o Chico |
 | Esconder ou mostrar | Use o ícone perto do relógio |
 | Encerrar | Botão direito no Chico e **Sair** |

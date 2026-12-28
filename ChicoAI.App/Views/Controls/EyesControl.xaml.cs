@@ -20,7 +20,13 @@ public partial class EyesControl : UserControl
     private const double VerticalReach = 300;
     private const double MinGazeChange = 0.4;
 
+    private const string EngagedState = "Engaged";
+
     private static readonly Duration GazeDuration = TimeSpan.FromMilliseconds(300);
+    private static readonly Duration ResizeDuration = TimeSpan.FromMilliseconds(200);
+
+    // O tamanho em que cada olho é desenhado no XAML. Os outros são essa forma esticada.
+    private static readonly Size DrawnEyeSize = new(14, 22);
 
     public static readonly DependencyProperty StateProperty = DependencyProperty.Register(
         nameof(State),
@@ -39,6 +45,24 @@ public partial class EyesControl : UserControl
         typeof(bool),
         typeof(EyesControl),
         new PropertyMetadata(true, OnMovementOptionChanged));
+
+    public static readonly DependencyProperty IsEngagedProperty = DependencyProperty.Register(
+        nameof(IsEngaged),
+        typeof(bool),
+        typeof(EyesControl),
+        new PropertyMetadata(false, OnStateChanged));
+
+    public static readonly DependencyProperty EyeSizeProperty = DependencyProperty.Register(
+        nameof(EyeSize),
+        typeof(Size),
+        typeof(EyesControl),
+        new PropertyMetadata(DrawnEyeSize, OnEyeSizeChanged));
+
+    public static readonly DependencyProperty LooksDownProperty = DependencyProperty.Register(
+        nameof(LooksDown),
+        typeof(bool),
+        typeof(EyesControl),
+        new PropertyMetadata(false, OnMovementOptionChanged));
 
     private readonly DispatcherTimer _blinkTimer = new();
     private readonly DispatcherTimer _thinkTimer = new();
@@ -75,15 +99,39 @@ public partial class EyesControl : UserControl
         set => SetValue(CanBlinkProperty, value);
     }
 
+    /// <summary>Verdadeiro com o Chico aberto. Em Ocioso, os olhos ficam verdes.</summary>
+    public bool IsEngaged
+    {
+        get => (bool)GetValue(IsEngagedProperty);
+        set => SetValue(IsEngagedProperty, value);
+    }
+
+    /// <summary>O tamanho de cada olho.</summary>
+    public Size EyeSize
+    {
+        get => (Size)GetValue(EyeSizeProperty);
+        set => SetValue(EyeSizeProperty, value);
+    }
+
+    /// <summary>Em Ocioso, olha para baixo em vez de seguir o mouse.</summary>
+    public bool LooksDown
+    {
+        get => (bool)GetValue(LooksDownProperty);
+        set => SetValue(LooksDownProperty, value);
+    }
+
     private bool ShouldBlink => CanBlink && State is (AgentState.Idle or AgentState.Listening);
 
-    private bool ShouldFollowMouse => FollowsMouse && State is AgentState.Idle;
+    private bool ShouldFollowMouse => FollowsMouse && !LooksDown && State is AgentState.Idle;
 
     private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((EyesControl)d).ShowState(useTransitions: SystemParameters.ClientAreaAnimation);
 
     private static void OnMovementOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((EyesControl)d).UpdateMovements();
+
+    private static void OnEyeSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((EyesControl)d).ResizeEyes();
 
     private void ShowState(bool useTransitions)
     {
@@ -92,10 +140,24 @@ public partial class EyesControl : UserControl
             return;
         }
 
-        // Cada estado visual do XAML tem o mesmo nome do valor no enum.
-        VisualStateManager.GoToState(LeftEye, State.ToString(), useTransitions);
-        VisualStateManager.GoToState(RightEye, State.ToString(), useTransitions);
+        // Cada estado visual do XAML tem o mesmo nome do valor no enum. A exceção é Ocioso com o Chico aberto.
+        string visualState = State is AgentState.Idle && IsEngaged ? EngagedState : State.ToString();
+        VisualStateManager.GoToState(LeftEye, visualState, useTransitions);
+        VisualStateManager.GoToState(RightEye, visualState, useTransitions);
         UpdateMovements();
+    }
+
+    private void ResizeEyes()
+    {
+        // Estica o desenho em vez de mudar o tamanho, que recalcularia o layout a cada quadro.
+        DoubleAnimation horizontal = CreateResizeAnimation(EyeSize.Width / DrawnEyeSize.Width);
+        DoubleAnimation vertical = CreateResizeAnimation(EyeSize.Height / DrawnEyeSize.Height);
+
+        foreach (ScaleTransform eye in new[] { LeftEyeScale, RightEyeScale })
+        {
+            eye.BeginAnimation(ScaleTransform.ScaleXProperty, horizontal);
+            eye.BeginAnimation(ScaleTransform.ScaleYProperty, vertical);
+        }
     }
 
     private void UpdateMovements()
@@ -129,6 +191,10 @@ public partial class EyesControl : UserControl
                 _thinkTimer.Interval = RandomThinkInterval();
                 _thinkTimer.Start();
             }
+        }
+        else if (LooksDown && State is AgentState.Idle)
+        {
+            MoveGaze(new Vector(0, VerticalOffset));
         }
         else
         {
@@ -218,6 +284,13 @@ public partial class EyesControl : UserControl
         Timeline.SetDesiredFrameRate(animation, GazeFrameRate);
         return animation;
     }
+
+    private static DoubleAnimation CreateResizeAnimation(double scale) => new()
+    {
+        To = scale,
+        Duration = SystemParameters.ClientAreaAnimation ? ResizeDuration : TimeSpan.Zero,
+        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+    };
 
     private static TimeSpan RandomBlinkInterval() => RandomBetween(2.5, 6);
 
