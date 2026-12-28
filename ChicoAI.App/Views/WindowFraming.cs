@@ -27,23 +27,38 @@ internal static class WindowFraming
         window.Top = SystemParameters.WorkArea.Top + topOffset;
     }
 
-    public static void MakeRoomForConfig(Window window, double topOffset)
+    public static void MakeRoomForPanel(Window window, WindowMode mode, double topOffset)
     {
-        // O painel é grande demais para abrir de onde o Chico possa ter sido arrastado.
+        // Um painel é grande demais para abrir de onde o Chico possa ter sido arrastado.
         MoveToTop(window, topOffset);
-        window.Width = IslandMetrics.PanelWidth;
-        window.Height = IslandMetrics.PanelHeight;
+
+        // Só cresce: vindo de um painel maior, encolher agora cortaria a animação.
+        Size needed = SizeFor(mode);
+        window.Width = Math.Max(window.Width, needed.Width);
+        window.Height = Math.Max(window.Height, needed.Height);
     }
 
     public static void ReleaseRoom(Window window, FrameworkElement island, ScaleTransform scale, WindowMode mode)
     {
-        // Espera a pílula caber na janela pequena: um clique rápido pode ter mudado a animação.
-        bool fits = island.ActualWidth * scale.ScaleX <= 2 * (IslandMetrics.SmallWidth - IslandMetrics.PanelWidth / 2)
-            && island.ActualHeight * scale.ScaleY <= IslandMetrics.SmallHeight;
+        Size needed = SizeFor(mode);
 
-        if (mode is not WindowMode.Config && fits)
+        // Espera a ilha caber no tamanho novo: um clique rápido pode ter mudado a animação.
+        bool fits = island.ActualWidth * scale.ScaleX <= 2 * (needed.Width - IslandMetrics.PanelWidth / 2)
+            && island.ActualHeight * scale.ScaleY <= needed.Height;
+
+        if (fits)
         {
-            Shrink(window);
+            window.Width = needed.Width;
+            window.Height = needed.Height;
         }
     }
+
+    private static Size SizeFor(WindowMode mode) => mode switch
+    {
+        WindowMode.Config => new Size(IslandMetrics.PanelWidth, IslandMetrics.PanelHeight),
+
+        // O chat é mais estreito que a pílula aberta no maior tamanho, então só precisa de altura.
+        WindowMode.Chat => new Size(IslandMetrics.SmallWidth, IslandMetrics.ChatHeight),
+        _ => new Size(IslandMetrics.SmallWidth, IslandMetrics.SmallHeight)
+    };
 }

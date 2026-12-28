@@ -5,16 +5,31 @@ using ChicoAI.App.Models;
 
 namespace ChicoAI.App.Views;
 
-/// <summary>Escolhe, toca e encerra as animações da pílula e do painel.</summary>
+/// <summary>Escolhe, toca e encerra as animações da pílula e dos painéis.</summary>
 public sealed class IslandAnimator
 {
+    private const string Options = "Options";
+    private const string ChatPanel = "ChatPanel";
+    private const string ConfigPanel = "ConfigPanel";
+
     private static readonly Duration ScaleDuration = TimeSpan.FromMilliseconds(200);
+
+    // O conteúdo de cada modo, pelo nome na ChicoWindow. Só um aparece por vez.
+    private static readonly string[] Contents = [Options, ChatPanel, ConfigPanel];
+
+    private static readonly TimeSpan FadeOutDuration = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(160);
+
+    // O conteúdo surge quando a ilha já tem quase o tamanho dele.
+    private static readonly TimeSpan PillFadeInDelay = TimeSpan.FromMilliseconds(120);
+    private static readonly TimeSpan PanelFadeInDelay = TimeSpan.FromMilliseconds(240);
 
     private readonly FrameworkElement _owner;
     private readonly ScaleTransform _scale;
     private readonly Storyboard _expand;
     private readonly Storyboard _collapse;
     private readonly Storyboard _widen;
+    private readonly Storyboard _openChat;
     private readonly Storyboard _openConfig;
     private Storyboard _current;
     private bool _hasPlayed;
@@ -23,10 +38,11 @@ public sealed class IslandAnimator
     {
         _owner = owner;
         _scale = scale;
-        _expand = Prepare("ExpandIsland");
+        _expand = Prepare("ExpandIsland", Options, PillFadeInDelay);
         _collapse = Prepare("CollapseIsland");
         _widen = Prepare("WidenIsland");
-        _openConfig = Prepare("OpenConfig");
+        _openChat = Prepare("OpenChat", ChatPanel, PanelFadeInDelay);
+        _openConfig = Prepare("OpenConfig", ConfigPanel, PanelFadeInDelay);
         _current = _collapse;
         scale.ScaleX = scale.ScaleY = ScaleFor(initialSize);
     }
@@ -34,14 +50,12 @@ public sealed class IslandAnimator
     /// <summary>Ocorre quando a animação em curso termina.</summary>
     public event EventHandler? Completed;
 
-    /// <summary>Verdadeiro quando a animação atual é a de abrir o painel.</summary>
-    public bool IsOpeningConfig => _current == _openConfig;
-
     public void Update(WindowMode mode, AgentState state, ChicoSize size)
     {
         Storyboard animation = mode switch
         {
             WindowMode.Config => _openConfig,
+            WindowMode.Chat => _openChat,
             WindowMode.Open => _expand,
             _ when state is AgentState.Listening => _widen,
             _ => _collapse
@@ -53,11 +67,11 @@ public sealed class IslandAnimator
         }
 
         _current = animation;
-        AnimateScale(mode is WindowMode.Config ? 1 : ScaleFor(size));
+        AnimateScale(mode is WindowMode.Chat or WindowMode.Config ? 1 : ScaleFor(size));
         Play(animation);
     }
 
-    /// <summary>Acompanha o tamanho escolhido nas configurações, fora do painel.</summary>
+    /// <summary>Acompanha o tamanho escolhido nas configurações, fora dos painéis.</summary>
     public void UpdateScale(ChicoSize size) => AnimateScale(ScaleFor(size));
 
     /// <summary>Leva a animação em curso direto para o fim, sem esperar.</summary>
@@ -73,7 +87,7 @@ public sealed class IslandAnimator
     /// <summary>Remove os avisos e para a animação em curso ao fechar a janela.</summary>
     public void Detach()
     {
-        foreach (Storyboard animation in new[] { _expand, _collapse, _widen, _openConfig })
+        foreach (Storyboard animation in new[] { _expand, _collapse, _widen, _openChat, _openConfig })
         {
             animation.Completed -= OnStoryboardCompleted;
         }
@@ -92,12 +106,45 @@ public sealed class IslandAnimator
         _ => 1
     };
 
-    private Storyboard Prepare(string name)
+    private Storyboard Prepare(string name, string? visibleContent = null, TimeSpan fadeInDelay = default)
     {
         // Uma cópia, porque os recursos do programa são somente leitura.
         Storyboard animation = ((Storyboard)_owner.FindResource(name)).Clone();
+
+        foreach (string content in Contents)
+        {
+            bool visible = content == visibleContent;
+            AddFade(animation, content, visible, visible ? fadeInDelay : TimeSpan.Zero);
+        }
+
         animation.Completed += OnStoryboardCompleted;
         return animation;
+    }
+
+    private static void AddFade(Storyboard animation, string content, bool visible, TimeSpan delay)
+    {
+        var opacity = new DoubleAnimation
+        {
+            To = visible ? 1 : 0,
+            BeginTime = delay,
+            Duration = visible ? FadeInDuration : FadeOutDuration
+        };
+
+        // Aparece antes de surgir e só sai depois de sumir. Fora da tela, não custa nada nem recebe cliques.
+        var visibility = new ObjectAnimationUsingKeyFrames();
+        visibility.KeyFrames.Add(new DiscreteObjectKeyFrame(
+            visible ? Visibility.Visible : Visibility.Collapsed,
+            visible ? TimeSpan.Zero : FadeOutDuration));
+
+        AddTo(animation, opacity, content, UIElement.OpacityProperty);
+        AddTo(animation, visibility, content, UIElement.VisibilityProperty);
+    }
+
+    private static void AddTo(Storyboard storyboard, Timeline timeline, string target, DependencyProperty property)
+    {
+        Storyboard.SetTargetName(timeline, target);
+        Storyboard.SetTargetProperty(timeline, new PropertyPath(property));
+        storyboard.Children.Add(timeline);
     }
 
     private void OnStoryboardCompleted(object? sender, EventArgs e) => Completed?.Invoke(this, EventArgs.Empty);

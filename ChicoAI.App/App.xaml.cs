@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using ChicoAI.App.Services;
 using ChicoAI.App.ViewModels;
 using ChicoAI.App.ViewModels.Config;
@@ -29,6 +31,9 @@ public partial class App : Application
             Shutdown();
             return;
         }
+
+        // Sem a placa de vídeo, o Chico gasta cerca de metade da memória. Vale antes de criar a janela.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         _services = RegisterServices();
 
@@ -66,7 +71,10 @@ public partial class App : Application
         services.AddSingleton<SectionViewModel, GeneralSectionViewModel>();
         services.AddSingleton<SectionViewModel, UsageSectionViewModel>();
 
+        services.AddSingleton<IChatService, ChatFakeService>();
+
         services.AddSingleton<ConfigViewModel>();
+        services.AddSingleton<ChatViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();

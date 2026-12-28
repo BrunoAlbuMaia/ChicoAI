@@ -47,7 +47,7 @@ public sealed class ChicoViewModelTests
     {
         var (chico, inactivityTimer, _) = Create();
 
-        chico.ToggleExpansionCommand.Execute(null);
+        chico.ExpandCommand.Execute(null);
 
         Assert.Equal(WindowMode.Open, chico.Mode);
         Assert.True(inactivityTimer.IsStopped);
@@ -111,23 +111,94 @@ public sealed class ChicoViewModelTests
     }
 
     [Fact]
-    public void ToggleMicrophone_ChangesState()
+    public void Expand_WhenAlreadyOpen_StaysOpen()
     {
         var (chico, _, _) = Create();
 
-        Assert.True(chico.IsMicrophoneMuted);
-        chico.ToggleMicrophoneCommand.Execute(null);
-        Assert.False(chico.IsMicrophoneMuted);
+        chico.ExpandCommand.Execute(null);
+        chico.ExpandCommand.Execute(null);
+
+        Assert.Equal(WindowMode.Open, chico.Mode);
     }
 
-    private static (ChicoViewModel Chico, FakeInactivityTimer Timer, SettingsManager SettingsManager) Create()
+    [Fact]
+    public void ToggleMicrophone_OnlyMutesAndUnmutes()
+    {
+        var (chico, _, _) = Create();
+        chico.ExpandCommand.Execute(null);
+
+        Assert.True(chico.IsMicrophoneMuted);
+        chico.ToggleMicrophoneCommand.Execute(null);
+
+        Assert.False(chico.IsMicrophoneMuted);
+        Assert.Equal(WindowMode.Open, chico.Mode);
+
+        chico.ToggleMicrophoneCommand.Execute(null);
+        Assert.True(chico.IsMicrophoneMuted);
+    }
+
+    [Fact]
+    public async Task ChatReply_MakesChicoThink_AndKeepsHimAwake()
+    {
+        var chatService = new ControlledChatService();
+        var (chico, inactivityTimer, _) = Create(chatService);
+        chico.Chat.Draft = "Oi";
+
+        Task sending = chico.Chat.SendCommand.ExecuteAsync(null);
+
+        Assert.Equal(AgentState.Thinking, chico.State);
+        Assert.True(inactivityTimer.IsStopped);
+
+        chatService.Finish("Olá");
+        await sending;
+
+        Assert.Equal(AgentState.Idle, chico.State);
+        Assert.False(inactivityTimer.IsStopped);
+    }
+
+    [Fact]
+    public void OpenChat_StopsTimer()
+    {
+        var (chico, inactivityTimer, _) = Create();
+
+        chico.OpenChatCommand.Execute(null);
+
+        Assert.Equal(WindowMode.Chat, chico.Mode);
+        Assert.True(inactivityTimer.IsStopped);
+    }
+
+    [Fact]
+    public void ClickOutside_ClosesOnlyTheOptions()
+    {
+        var (chico, _, _) = Create();
+        chico.ExpandCommand.Execute(null);
+
+        chico.ClickOutsideCommand.Execute(null);
+
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+
+        chico.OpenChatCommand.Execute(null);
+        chico.ClickOutsideCommand.Execute(null);
+        Assert.Equal(WindowMode.Chat, chico.Mode);
+
+        chico.OpenConfigCommand.Execute(null);
+        chico.ClickOutsideCommand.Execute(null);
+        Assert.Equal(WindowMode.Config, chico.Mode);
+    }
+
+    private static (ChicoViewModel Chico, FakeInactivityTimer Timer, SettingsManager SettingsManager) Create(
+        IChatService? chatService = null)
     {
         var settingsManager = new SettingsManager(new FakeStorage());
         var inactivityTimer = new FakeInactivityTimer();
         var config = new ConfigViewModel(
             [new ChicoSectionViewModel(settingsManager), new AudioSectionViewModel()],
             settingsManager);
-        var chico = new ChicoViewModel(inactivityTimer, settingsManager, config);
+        var chico = new ChicoViewModel(
+            inactivityTimer,
+            settingsManager,
+            config,
+            new ChatViewModel(chatService ?? new ControlledChatService()));
 
         return (chico, inactivityTimer, settingsManager);
     }

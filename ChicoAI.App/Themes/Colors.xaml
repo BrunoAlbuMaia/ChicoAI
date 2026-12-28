@@ -39,6 +39,10 @@
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#1C1F22" po:Freeze="True" />
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#2A2F34" po:Freeze="True" />
 
+    <!-- Microfone: ligado e mutado -->
+    <SolidColorBrush x:Key="MicrophoneOnBrush" Color="#7FE0C3" po:Freeze="True" />
+    <SolidColorBrush x:Key="MicrophoneMutedBrush" Color="#FF5C5C" po:Freeze="True" />
+
     <!-- Painel de configurações -->
     <SolidColorBrush x:Key="ConfigBackgroundBrush" Color="#121416" po:Freeze="True" />
     <SolidColorBrush x:Key="DividerBrush" Color="#23272B" po:Freeze="True" />

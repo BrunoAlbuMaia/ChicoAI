@@ -14,6 +14,9 @@ public partial class ChicoWindow : Window
     private readonly IslandDrag _drag;
     private AppSettings _appliedSettings;
 
+    // O painel de chat e o de configurações ficam presos no topo e não mudam de tamanho.
+    private bool IsPanelOpen => _viewModel.Mode is WindowMode.Chat or WindowMode.Config;
+
     public ChicoWindow(ChicoViewModel viewModel)
     {
         InitializeComponent();
@@ -37,6 +40,12 @@ public partial class ChicoWindow : Window
         WindowStyling.HideFromAltTab(this);
     }
 
+    protected override void OnDeactivated(EventArgs e)
+    {
+        base.OnDeactivated(e);
+        _viewModel.ClickOutsideCommand.Execute(null);
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _viewModel.PropertyChanged -= OnViewModelChanged;
@@ -47,7 +56,12 @@ public partial class ChicoWindow : Window
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ChicoViewModel.Mode) or nameof(ChicoViewModel.State))
+        if (e.PropertyName is nameof(ChicoViewModel.Mode))
+        {
+            PrepareForMode();
+            UpdateIsland();
+        }
+        else if (e.PropertyName is nameof(ChicoViewModel.State))
         {
             UpdateIsland();
         }
@@ -78,18 +92,19 @@ public partial class ChicoWindow : Window
         }
     }
 
-    private void UpdateIsland()
+    private void PrepareForMode()
     {
-        if (_viewModel.Mode is WindowMode.Config && !_animator.IsOpeningConfig)
+        if (IsPanelOpen)
         {
-            WindowFraming.MakeRoomForConfig(this, _appliedSettings.TopOffset);
+            WindowFraming.MakeRoomForPanel(this, _viewModel.Mode, _appliedSettings.TopOffset);
 
             // Aberto pelo ícone da bandeja, o painel ainda não teria o teclado, e o Esc não funcionaria.
             Activate();
         }
-
-        _animator.Update(_viewModel.Mode, _viewModel.State, _appliedSettings.Size);
     }
+
+    private void UpdateIsland() =>
+        _animator.Update(_viewModel.Mode, _viewModel.State, _appliedSettings.Size);
 
     private void ApplySettings()
     {
@@ -102,15 +117,14 @@ public partial class ChicoWindow : Window
             WindowFraming.MoveToTop(this, _appliedSettings.TopOffset);
         }
 
-        // Com o painel aberto, o tamanho novo aparece quando ele voltar a ser pílula.
-        if (_appliedSettings.Size != previous.Size && _viewModel.Mode is not WindowMode.Config)
+        // Com um painel aberto, o tamanho novo aparece quando ele voltar a ser pílula.
+        if (_appliedSettings.Size != previous.Size && !IsPanelOpen)
         {
             _animator.UpdateScale(_appliedSettings.Size);
         }
     }
 
-    private bool CanDrag() =>
-        _viewModel.Mode is not WindowMode.Config && _appliedSettings.CanDrag;
+    private bool CanDrag() => !IsPanelOpen && _appliedSettings.CanDrag;
 
     private void RegisterInteraction() => _viewModel.RegisterInteractionCommand.Execute(null);
 
