@@ -1,0 +1,84 @@
+<div align="center">
+
+<img src="docs/chico.svg" alt="O Chico: uma pílula preta com dois olhos claros" width="480">
+
+# ChicoAI
+
+Um personagem com dois olhos que flutua no topo da tela do Windows.
+
+**[⬇ Baixar a versão mais recente](https://github.com/BrunoAlbuMaia/ChicoAI/releases/latest)** · [Todas as versões](https://github.com/BrunoAlbuMaia/ChicoAI/releases)
+
+</div>
+
+> [!NOTE]
+> O Chico está em desenvolvimento. Por enquanto existe só a interface: ele ainda não conversa, não usa IA e não ouve o microfone.
+
+## O que ele já faz
+
+- Segue o mouse com os olhos, pisca e dorme quando fica sem uso.
+- Cresce ao ser clicado e mostra as opções.
+- Pode ser arrastado pela tela.
+- Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
+- Fica perto do relógio, sem ocupar a barra de tarefas.
+- Pode abrir junto com o Windows.
+- Mostra quanto está usando de memória e processador.
+
+## Instalar
+
+**Precisa de:** Windows 10 ou 11, de 64 bits. Não precisa instalar mais nada nem ter senha de administrador.
+
+1. Abra a [versão mais recente](https://github.com/BrunoAlbuMaia/ChicoAI/releases/latest) e baixe o `ChicoAI-Instalador.exe`.
+2. Abra o arquivo e siga as telas: **Avançar**, **Avançar**, **Instalar**, **Concluir**.
+
+**Apareceu "O Windows protegeu o computador"?** O instalador ainda não tem assinatura digital. Se você baixou desta página, clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+**Atualizar:** instale a versão nova por cima. Suas configurações continuam.
+
+**Desinstalar:** em Configurações do Windows, Aplicativos, Aplicativos instalados, procure por ChicoAI.
+
+## Usar
+
+| Para | Faça |
+|---|---|
+| Mostrar as opções | Clique no Chico |
+| Abrir as configurações | Clique na engrenagem |
+| Recolher ou fechar o painel | Aperte `Esc` |
+| Mudar de lugar | Arraste o Chico |
+| Esconder ou mostrar | Use o ícone perto do relógio |
+| Encerrar | Botão direito no Chico e **Sair** |
+
+## Privacidade
+
+O Chico não envia nada pela internet. As configurações ficam só no seu computador, em `%LocalAppData%\ChicoAI`.
+
+## Para quem programa
+
+Feito em C# com WPF e .NET 11, no padrão MVVM. Só funciona em Windows.
+
+| Pasta | O que tem |
+|---|---|
+| `ChicoAI.App` | O programa |
+| `ChicoAI.Tests` | Os testes automáticos |
+| `Installer` | O que gera o instalador |
+
+Com o [SDK do .NET 11](https://dotnet.microsoft.com/download):
+
+```powershell
+git clone https://github.com/BrunoAlbuMaia/ChicoAI.git
+cd ChicoAI
+dotnet run --project ChicoAI.App
+dotnet test
+```
+
+Para gerar o instalador, com o [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```powershell
+winget install JRSoftware.InnoSetup
+powershell -ExecutionPolicy Bypass -File Installer\build.ps1
+```
+
+Ele fica em `Installer\output\ChicoAI-Instalador.exe`.
+
+## Autor
+
+Feito por [BrunoAlbuMaia](https://github.com/BrunoAlbuMaia).
