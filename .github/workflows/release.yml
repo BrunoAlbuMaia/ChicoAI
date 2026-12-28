@@ -1,0 +1,63 @@
+# Publica uma versão quando chega uma tag, como v0.9.0.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+# Permissão para criar a release. A receita de testes não tem.
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      # O histórico inteiro serve para listar o que mudou desde a versão anterior.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Conferir se a tag bate com a versão do programa
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content ChicoAI.App/ChicoAI.App.csproj -Raw
+          $version = "$($project.Project.PropertyGroup.Version)".Trim()
+          if ($env:GITHUB_REF_NAME -cne "v$version") {
+            throw "A tag é $env:GITHUB_REF_NAME, mas o programa está na versão $version. Mude <Version> no ChicoAI.App.csproj."
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      # Se um teste falhar, para aqui e nada é publicado.
+      - name: Testar e gerar o instalador
+        shell: pwsh
+        run: ./Installer/build.ps1
+
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $previous = git tag --list 'v*' --sort=-version:refname --merged "$tag^" | Select-Object -First 1
+          $range = if ($previous) { "$previous..$tag" } else { $tag }
+          $changes = git log $range --no-merges --reverse --format='- %s'
+
+          @(
+            '## O que mudou'
+            ''
+            $changes
+            ''
+            '## Para instalar'
+            ''
+            'Baixe o `ChicoAI-Instalador.exe` aqui embaixo e siga as telas. Funciona em Windows de 64 bits.'
+            ''
+            'Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e "Executar assim mesmo".'
+          ) | Set-Content notas.md -Encoding utf8
+
+          gh release create $tag Installer/output/ChicoAI-Instalador.exe `
+            --verify-tag --title "Chico $($tag.Substring(1))" --notes-file notas.md

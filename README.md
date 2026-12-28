@@ -79,6 +79,17 @@ powershell -ExecutionPolicy Bypass -File Installer\build.ps1
 
 Ele fica em `Installer\output\ChicoAI-Instalador.exe`.
 
+### Lançar uma versão
+
+O GitHub testa cada envio e publica as versões sozinho. Com o Git Flow:
+
+1. `git flow release start 0.9.0`
+2. Mude `<Version>` para `0.9.0` no `ChicoAI.App.csproj` e faça o commit.
+3. `git flow release finish 0.9.0`
+4. `git push origin main develop v0.9.0`
+
+Quando a tag chega, o instalador é gerado e aparece em [Releases](https://github.com/BrunoAlbuMaia/ChicoAI/releases).
+
 ## Autor
 
 Feito por [BrunoAlbuMaia](https://github.com/BrunoAlbuMaia).
