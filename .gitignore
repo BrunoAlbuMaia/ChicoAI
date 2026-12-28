@@ -13,6 +13,7 @@
 
 # Gerado ao publicar
 publish/
+/Installer/output/
 *.pubxml.user
 
 # Resultados de testes

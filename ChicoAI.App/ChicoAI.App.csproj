@@ -9,7 +9,12 @@
     <!-- Só para o ícone perto do relógio, que o WPF não tem. -->
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\chico.ico</ApplicationIcon>
-    <Version>0.6.0</Version>
+    <Version>0.8.0</Version>
+    <!-- O nome que o Windows mostra, como no Gerenciador de Tarefas. -->
+    <AssemblyTitle>ChicoAI</AssemblyTitle>
+    <Product>ChicoAI</Product>
+    <Authors>BrunoAlbuMaia</Authors>
+    <Copyright>© 2026 BrunoAlbuMaia</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
