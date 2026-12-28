@@ -6,8 +6,11 @@ public enum WindowMode
     /// <summary>Só a pílula com os olhos.</summary>
     Pill,
 
-    /// <summary>A pílula expandida, com o microfone e a engrenagem.</summary>
+    /// <summary>A pílula esticada, com os botões em volta dos olhos.</summary>
     Open,
+
+    /// <summary>O painel pequeno de conversa.</summary>
+    Chat,
 
     /// <summary>O painel grande de configurações.</summary>
     Config

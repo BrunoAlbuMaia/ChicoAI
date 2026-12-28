@@ -3,18 +3,14 @@
                     xmlns:views="clr-namespace:ChicoAI.App.Views">
 
     <!--
-        A pílula cresce e encolhe. Os alvos (Island, IslandBackground, Options e ConfigPanel) ficam na ChicoWindow.
+        A pílula cresce e encolhe. Os alvos (Island e IslandBackground) ficam na ChicoWindow.
+        O que aparece dentro dela em cada modo surge e some pelo IslandAnimator.
         O raio usa o mesmo tempo e a mesma curva da altura, para as pontas ficarem sempre redondas.
     -->
     <BackEase x:Key="ExpandEase" EasingMode="EaseOut" Amplitude="0.3" />
     <CubicEase x:Key="CollapseEase" EasingMode="EaseOut" />
 
     <Storyboard x:Key="ExpandIsland">
-        <DoubleAnimation Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.1" />
-        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Visibility">
-            <DiscreteObjectKeyFrame KeyTime="0:0:0.1" Value="{x:Static Visibility.Collapsed}" />
-        </ObjectAnimationUsingKeyFrames>
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
                          To="{x:Static views:IslandMetrics.ExpandedPillWidth}" Duration="0:0:0.32" EasingFunction="{StaticResource ExpandEase}" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Height"
@@ -23,18 +19,9 @@
                          To="{x:Static views:IslandMetrics.ExpandedPillRadius}" Duration="0:0:0.32" EasingFunction="{StaticResource ExpandEase}" />
         <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusY"
                          To="{x:Static views:IslandMetrics.ExpandedPillRadius}" Duration="0:0:0.32" EasingFunction="{StaticResource ExpandEase}" />
-        <DoubleAnimation Storyboard.TargetName="Options" Storyboard.TargetProperty="Opacity"
-                         To="1" BeginTime="0:0:0.12" Duration="0:0:0.16" />
     </Storyboard>
 
     <Storyboard x:Key="CollapseIsland">
-        <DoubleAnimation Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.1" />
-        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Visibility">
-            <DiscreteObjectKeyFrame KeyTime="0:0:0.1" Value="{x:Static Visibility.Collapsed}" />
-        </ObjectAnimationUsingKeyFrames>
-        <DoubleAnimation Storyboard.TargetName="Options" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.08" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
                          To="{x:Static views:IslandMetrics.PillWidth}" Duration="0:0:0.22" EasingFunction="{StaticResource CollapseEase}" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Height"
@@ -45,15 +32,8 @@
                          To="{x:Static views:IslandMetrics.PillRadius}" Duration="0:0:0.22" EasingFunction="{StaticResource CollapseEase}" />
     </Storyboard>
 
-    <!-- Em Ouvindo, a pílula recolhida fica um pouco mais larga, sem mostrar as opções. -->
+    <!-- Em Ouvindo, a pílula recolhida fica um pouco mais larga, sem mostrar os botões. -->
     <Storyboard x:Key="WidenIsland">
-        <DoubleAnimation Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.1" />
-        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Visibility">
-            <DiscreteObjectKeyFrame KeyTime="0:0:0.1" Value="{x:Static Visibility.Collapsed}" />
-        </ObjectAnimationUsingKeyFrames>
-        <DoubleAnimation Storyboard.TargetName="Options" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.08" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
                          To="{x:Static views:IslandMetrics.ListeningPillWidth}" Duration="0:0:0.25" EasingFunction="{StaticResource ExpandEase}" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Height"
@@ -64,25 +44,29 @@
                          To="{x:Static views:IslandMetrics.PillRadius}" Duration="0:0:0.25" EasingFunction="{StaticResource ExpandEase}" />
     </Storyboard>
 
-    <!-- A pílula vira o painel de configurações. O conteúdo surge quando ela já está quase aberta. -->
-    <CubicEase x:Key="OpenConfigEase" EasingMode="EaseInOut" />
+    <!-- A pílula vira um painel, sem passar do ponto. -->
+    <CubicEase x:Key="OpenPanelEase" EasingMode="EaseInOut" />
 
     <Storyboard x:Key="OpenConfig">
-        <DoubleAnimation Storyboard.TargetName="Options" Storyboard.TargetProperty="Opacity"
-                         To="0" Duration="0:0:0.08" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
-                         To="{x:Static views:IslandMetrics.PanelWidth}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenConfigEase}" />
+                         To="{x:Static views:IslandMetrics.PanelWidth}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
         <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Height"
-                         To="{x:Static views:IslandMetrics.PanelHeight}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenConfigEase}" />
+                         To="{x:Static views:IslandMetrics.PanelHeight}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
         <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusX"
-                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenConfigEase}" />
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
         <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusY"
-                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenConfigEase}" />
-        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Visibility">
-            <DiscreteObjectKeyFrame KeyTime="0:0:0" Value="{x:Static Visibility.Visible}" />
-        </ObjectAnimationUsingKeyFrames>
-        <DoubleAnimation Storyboard.TargetName="ConfigPanel" Storyboard.TargetProperty="Opacity"
-                         To="1" BeginTime="0:0:0.24" Duration="0:0:0.18" />
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+    </Storyboard>
+
+    <Storyboard x:Key="OpenChat">
+        <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
+                         To="{x:Static views:IslandMetrics.ChatWidth}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Height"
+                         To="{x:Static views:IslandMetrics.ChatHeight}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusX"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusY"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
     </Storyboard>
 
 </ResourceDictionary>

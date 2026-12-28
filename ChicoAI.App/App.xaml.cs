@@ -66,7 +66,10 @@ public partial class App : Application
         services.AddSingleton<SectionViewModel, GeneralSectionViewModel>();
         services.AddSingleton<SectionViewModel, UsageSectionViewModel>();
 
+        services.AddSingleton<IChatService, ChatFakeService>();
+
         services.AddSingleton<ConfigViewModel>();
+        services.AddSingleton<ChatViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();
