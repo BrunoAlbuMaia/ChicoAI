@@ -1,0 +1,16 @@
+<UserControl x:Class="ChicoAI.App.Views.Config.ChicoSectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <StackPanel>
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Dormir sem uso">
+            <ListBox Style="{StaticResource Options}" ItemsSource="{Binding SleepDelays}" SelectedValue="{Binding SleepAfterMinutes}" AutomationProperties.Name="Dormir sem uso" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Piscar os olhos">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Blink}" AutomationProperties.Name="Piscar os olhos" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Seguir o mouse com os olhos">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding FollowMouse}" AutomationProperties.Name="Seguir o mouse com os olhos" />
+        </HeaderedContentControl>
+    </StackPanel>
+</UserControl>

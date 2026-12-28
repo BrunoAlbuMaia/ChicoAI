@@ -1,0 +1,10 @@
+<UserControl x:Class="ChicoAI.App.Views.Config.UsageSectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <StackPanel>
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Memória RAM" Content="{Binding Memory}" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Processador" Content="{Binding Processor}" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Aberto há" Content="{Binding Uptime}" />
+    </StackPanel>
+</UserControl>

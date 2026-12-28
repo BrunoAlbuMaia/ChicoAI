@@ -1,0 +1,45 @@
+# Visual Studio e outros editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# Gerado ao compilar
+[Bb]in/
+[Oo]bj/
+*.binlog
+
+# Gerado ao publicar
+publish/
+*.pubxml.user
+
+# Resultados de testes
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+
+# Pacotes do NuGet
+*.nupkg
+*.snupkg
+
+# Logs e temporários
+*.log
+*.tmp
+*.bak
+
+# Segredos: nunca vão para o Git
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+
+# Documentos de trabalho, só neste computador
+/.agents/
+
+# Windows
+Thumbs.db
+[Dd]esktop.ini

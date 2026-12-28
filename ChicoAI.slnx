@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ChicoAI.App/ChicoAI.App.csproj" />
+  <Project Path="ChicoAI.Tests/ChicoAI.Tests.csproj" />
+</Solution>
