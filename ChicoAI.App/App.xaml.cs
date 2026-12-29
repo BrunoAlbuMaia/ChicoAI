@@ -17,9 +17,6 @@ public partial class App : Application
     private static readonly string SettingsFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChicoAI", "configuracoes.json");
 
-    // A ChicoAPI, que por enquanto roda neste mesmo computador.
-    private static readonly Uri ApiAddress = new("http://127.0.0.1:8000");
-
     private const string WindowsKey = @"Software\Microsoft\Windows\CurrentVersion";
 
     private readonly SingleInstance _singleInstance = new("ChicoAI");
@@ -64,7 +61,9 @@ public partial class App : Application
 
         services.AddSingleton<IInactivityTimer, InactivityTimer>();
         services.AddSingleton<IUsageMeter, UsageMeter>();
-        services.AddSingleton<ISettingsStorage>(_ => new SettingsStorage(SettingsFile));
+        services.AddSingleton<ISecretProtector, WindowsSecretProtector>();
+        services.AddSingleton<ISettingsStorage>(provider =>
+            new SettingsStorage(SettingsFile, provider.GetRequiredService<ISecretProtector>()));
         services.AddSingleton<ISettingsManager, SettingsManager>();
         services.AddSingleton<IWindowsStartup>(_ => new WindowsStartup(Environment.ProcessPath!, WindowsKey));
 
@@ -73,15 +72,15 @@ public partial class App : Application
         services.AddSingleton<SectionViewModel, AppearanceSectionViewModel>();
         services.AddSingleton<SectionViewModel, AudioSectionViewModel>();
         services.AddSingleton<SectionViewModel, GeneralSectionViewModel>();
+        services.AddSingleton<SectionViewModel, ConnectionSectionViewModel>();
         services.AddSingleton<SectionViewModel, UsageSectionViewModel>();
 
         services.AddSingleton<IChatService, ChatFakeService>();
         services.AddSingleton<IClipboard, WindowsClipboard>();
         services.AddSingleton(TimeProvider.System);
 
-        // Sem proxy: o endereço é deste computador, e procurar um só atrasaria o primeiro pedido.
-        services.AddSingleton<ITranslatorService>(_ =>
-            new TranslatorApiService(new SocketsHttpHandler { UseProxy = false }, ApiAddress));
+        services.AddSingleton<ITranslatorService>(provider =>
+            new TranslatorApiService(new SocketsHttpHandler(), provider.GetRequiredService<ISettingsManager>()));
 
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();
