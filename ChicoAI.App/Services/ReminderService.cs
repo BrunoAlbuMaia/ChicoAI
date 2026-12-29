@@ -2,7 +2,7 @@ using ChicoAI.App.Models;
 
 namespace ChicoAI.App.Services;
 
-/// <summary>Guarda os lembretes em memória e espera o próximo com um único timer, sem conferir a hora.</summary>
+/// <summary>Guarda os lembretes, grava cada mudança e espera o próximo com um único timer, sem conferir a hora.</summary>
 /// <remarks>O aviso volta para o SynchronizationContext capturado na criação, e só ali a lista é alterada.</remarks>
 public sealed class ReminderService : IReminderService, IDisposable
 {
@@ -10,22 +10,37 @@ public sealed class ReminderService : IReminderService, IDisposable
     private static readonly TimeSpan LongestWait = TimeSpan.FromDays(1);
 
     private readonly SynchronizationContext? _originContext = SynchronizationContext.Current;
-    private readonly List<Reminder> _reminders = [];
+    private readonly List<Reminder> _reminders;
+    private readonly IReminderStorage _storage;
+    private readonly IClockWatcher _clock;
     private readonly TimeProvider _time;
     private readonly ITimer _timer;
 
-    public ReminderService(TimeProvider time)
+    public ReminderService(IReminderStorage storage, IClockWatcher clock, TimeProvider time)
     {
+        _storage = storage;
+        _reminders = [.. storage.Load()];
         _time = time;
         _timer = time.CreateTimer(_ => OnTimerFired(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+
+        // O timer não conta o tempo suspenso nem sabe que mudaram a hora.
+        _clock = clock;
+        _clock.Jumped += OnClockJumped;
+        WaitForNext();
     }
 
     public event EventHandler<Reminder>? Due;
 
+    public event EventHandler? Changed;
+
+    public IReadOnlyList<Reminder> Reminders => _reminders;
+
+    public bool SaveFailed { get; private set; }
+
     public void Add(string text, DateTimeOffset dueAt)
     {
         _reminders.Add(new Reminder(Guid.NewGuid(), text, dueAt, ReminderStatus.Waiting));
-        WaitForNext();
+        ApplyChange();
     }
 
     public void Snooze(Guid id, TimeSpan delay)
@@ -39,22 +54,35 @@ public sealed class ReminderService : IReminderService, IDisposable
                 DueAt = _time.GetUtcNow() + delay,
                 Status = ReminderStatus.Waiting
             };
-            WaitForNext();
+            ApplyChange();
         }
     }
 
     public void Complete(Guid id)
     {
-        _reminders.RemoveAll(reminder => reminder.Id == id);
-        WaitForNext();
+        if (_reminders.RemoveAll(reminder => reminder.Id == id) > 0)
+        {
+            ApplyChange();
+        }
     }
 
     public void Dispose()
     {
         // Solta quem escutava: um aviso já a caminho não chega a uma tela fechada.
         Due = null;
+        Changed = null;
+        _clock.Jumped -= OnClockJumped;
         _timer.Dispose();
     }
+
+    private void ApplyChange()
+    {
+        SaveFailed = !_storage.Save(_reminders);
+        WaitForNext();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnClockJumped(object? sender, EventArgs e) => WaitForNext();
 
     private void OnTimerFired()
     {
@@ -83,7 +111,13 @@ public sealed class ReminderService : IReminderService, IDisposable
         }
 
         // Antes de avisar, porque quem escuta pode marcar outro lembrete.
+        // Nada é gravado: se o Chico fechar agora, estes avisam de novo ao abrir.
         WaitForNext();
+
+        if (due.Count > 0)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
 
         foreach (Reminder reminder in due)
         {

@@ -24,6 +24,13 @@ internal sealed class ManualTimeProvider : TimeProvider
         }
     }
 
+    /// <summary>A hora passa com o computador suspenso: os timers não contam esse tempo.</summary>
+    public void AdvanceAsleep(TimeSpan time)
+    {
+        _now += time;
+        _timers.ForEach(timer => timer.Delay(time));
+    }
+
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         var timer = new ManualTimer(this, callback, state);
@@ -41,6 +48,8 @@ internal sealed class ManualTimeProvider : TimeProvider
             _due = dueTime == Timeout.InfiniteTimeSpan ? null : clock._now + dueTime;
             return true;
         }
+
+        public void Delay(TimeSpan time) => _due += time;
 
         public void FireIfDue()
         {

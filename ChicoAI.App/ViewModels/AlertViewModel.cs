@@ -1,4 +1,3 @@
-using System.Globalization;
 using ChicoAI.App.Models;
 using ChicoAI.App.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -16,11 +15,16 @@ public sealed partial class AlertViewModel : ObservableObject, IDisposable
     private static readonly TimeSpan NowTolerance = TimeSpan.FromMinutes(1);
 
     private readonly IReminderService _reminders;
+    private readonly IReminderSound _sound;
+    private readonly ISettingsManager _settingsManager;
     private readonly TimeProvider _time;
     private readonly Queue<Reminder> _next = new();
 
-    public AlertViewModel(IReminderService reminders, TimeProvider time)
+    public AlertViewModel(
+        IReminderService reminders, IReminderSound sound, ISettingsManager settingsManager, TimeProvider time)
     {
+        _sound = sound;
+        _settingsManager = settingsManager;
         _time = time;
         _reminders = reminders;
         _reminders.Due += OnReminderDue;
@@ -92,9 +96,8 @@ public sealed partial class AlertViewModel : ObservableObject, IDisposable
     {
         if (Current is { } reminder)
         {
-            DateTimeOffset dueAt = TimeZoneInfo.ConvertTime(reminder.DueAt, _time.LocalTimeZone);
-            bool isNow = _time.GetUtcNow() - dueAt < NowTolerance;
-            Title = $"Lembrete · {(isNow ? "agora" : dueAt.ToString("HH:mm", CultureInfo.InvariantCulture))}";
+            bool isNow = _time.GetUtcNow() - reminder.DueAt < NowTolerance;
+            Title = isNow ? "Lembrete · agora" : $"Lembrete atrasado · {ReminderTimeText.For(reminder.DueAt, _time)}";
         }
     }
 
@@ -107,6 +110,11 @@ public sealed partial class AlertViewModel : ObservableObject, IDisposable
         else
         {
             _next.Enqueue(reminder);
+        }
+
+        if (_settingsManager.Current.ReminderSound)
+        {
+            _sound.Play();
         }
 
         Arrived?.Invoke(this, EventArgs.Empty);

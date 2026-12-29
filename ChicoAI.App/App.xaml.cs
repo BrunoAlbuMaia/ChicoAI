@@ -18,8 +18,11 @@ namespace ChicoAI.App;
 /// <summary>Registra as dependências e abre a janela do Chico.</summary>
 public partial class App : Application
 {
-    private static readonly string SettingsFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChicoAI", "configuracoes.json");
+    private static readonly string DataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChicoAI");
+
+    private static readonly string SettingsFile = Path.Combine(DataFolder, "configuracoes.json");
+    private static readonly string RemindersFile = Path.Combine(DataFolder, "lembretes.json");
 
     private const string WindowsKey = @"Software\Microsoft\Windows\CurrentVersion";
 
@@ -102,6 +105,9 @@ public partial class App : Application
             new ChicoApiClient(new SocketsHttpHandler(), provider.GetRequiredService<ISettingsManager>()));
         services.AddSingleton<ITranslatorService, TranslatorApiService>();
         services.AddSingleton<IAiSpendingService, AiSpendingApiService>();
+        services.AddSingleton<IReminderStorage>(_ => new ReminderStorage(RemindersFile));
+        services.AddSingleton<IClockWatcher, WindowsClockWatcher>();
+        services.AddSingleton<IReminderSound, WindowsReminderSound>();
         services.AddSingleton<IReminderService, ReminderService>();
 
         services.AddSingleton<ConfigViewModel>();

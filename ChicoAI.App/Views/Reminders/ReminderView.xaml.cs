@@ -14,6 +14,9 @@ public partial class ReminderView : UserControl
         IsVisibleChanged += OnVisibleChanged;
     }
 
+    // O botão apagado leva o teclado junto. De volta ao campo, o Esc e o Enter continuam funcionando.
+    private void OnDeleteClick(object sender, RoutedEventArgs e) => Keyboard.Focus(Field);
+
     private void OnVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (IsVisible)

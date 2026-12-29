@@ -8,6 +8,14 @@ internal sealed class FakeReminderService : IReminderService
 {
     public event EventHandler<Reminder>? Due;
 
+    public event EventHandler? Changed;
+
+    public List<Reminder> Items { get; } = [];
+
+    public IReadOnlyList<Reminder> Reminders => Items;
+
+    public bool SaveFailed { get; set; }
+
     public List<(string Text, DateTimeOffset DueAt)> Added { get; } = [];
 
     public List<(Guid Id, TimeSpan Delay)> Snoozed { get; } = [];
@@ -19,6 +27,8 @@ internal sealed class FakeReminderService : IReminderService
     public void Snooze(Guid id, TimeSpan delay) => Snoozed.Add((id, delay));
 
     public void Complete(Guid id) => Completed.Add(id);
+
+    public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
     public Reminder Ring(string text, DateTimeOffset dueAt = default)
     {

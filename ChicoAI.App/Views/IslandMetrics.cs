@@ -32,7 +32,8 @@ public static class IslandMetrics
 
     // Também acompanham o conteúdo. Estas alturas só valem até o painel ser medido pela primeira vez.
     public const double ReminderWidth = ChatWidth;
-    public const double ReminderMinHeight = 260;
+    public const double ReminderMinHeight = 275;
+    public const double ReminderMaxHeight = ChatHeight;
     public const double AlertMinHeight = 187;
 
     public const double SmallScale = 0.85;

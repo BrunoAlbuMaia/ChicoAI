@@ -184,6 +184,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         }
 
         IsVisible = true;
+        NewReminder.RefreshListCommand.Execute(null);
         Mode = WindowMode.Reminder;
         RegisterInteraction();
     }

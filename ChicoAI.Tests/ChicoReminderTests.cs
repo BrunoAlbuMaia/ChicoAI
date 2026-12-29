@@ -12,6 +12,7 @@ public sealed class ChicoReminderTests
 
     private readonly ManualTimeProvider _time = new();
     private readonly FakeReminderService _service = new();
+    private readonly FakeReminderSound _sound = new();
     private readonly SettingsManager _settings = new(new MemoryStorage());
     private readonly InactivityTimer _inactivityTimer = new();
     private readonly ChicoViewModel _chico;
@@ -21,11 +22,11 @@ public sealed class ChicoReminderTests
         _chico = new ChicoViewModel(
             _inactivityTimer,
             _settings,
-            new ConfigViewModel([new AudioSectionViewModel()], _settings),
+            new ConfigViewModel([new AudioSectionViewModel(_settings)], _settings),
             new ChatViewModel(new ControlledChatService()),
             new TranslatorViewModel(new ControlledTranslatorService(), new FakeClipboard(), _time),
             new ReminderViewModel(_service, _time),
-            new AlertViewModel(_service, _time),
+            new AlertViewModel(_service, _sound, _settings, _time),
             _time);
     }
 
@@ -41,6 +42,21 @@ public sealed class ChicoReminderTests
         Assert.Equal(AgentState.Alert, _chico.State);
         Assert.Equal("Café", _chico.Alerts.Current?.Text);
         Assert.Equal("Lembrete · agora", _chico.Alerts.Title);
+    }
+
+    [Fact]
+    public void Sound_PlaysOncePerReminder_UnlessTurnedOff()
+    {
+        _chico.OpenChatCommand.Execute(null);
+        Ring("Um");
+        Assert.Equal(1, _sound.PlayCount);
+
+        _chico.CollapseCommand.Execute(null);
+        Assert.Equal(1, _sound.PlayCount);
+
+        _settings.Change(_settings.Current with { ReminderSound = false });
+        Ring("Dois");
+        Assert.Equal(1, _sound.PlayCount);
     }
 
     [Fact]
@@ -83,7 +99,7 @@ public sealed class ChicoReminderTests
         _chico.ExpandCommand.Execute(null);
 
         Assert.Equal(WindowMode.Alert, _chico.Mode);
-        Assert.Equal("Lembrete · 15:00", _chico.Alerts.Title);
+        Assert.Equal("Lembrete atrasado · Hoje, 15:00", _chico.Alerts.Title);
     }
 
     [Fact]

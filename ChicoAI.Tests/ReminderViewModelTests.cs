@@ -99,6 +99,42 @@ public sealed class ReminderViewModelTests
     }
 
     [Fact]
+    public void Scheduled_ShowsOnlyTheWaitingOnes_FromTheNearest()
+    {
+        DateTimeOffset now = _time.GetUtcNow();
+        _service.Items.Add(new Reminder(Guid.NewGuid(), "Longe", now + TimeSpan.FromDays(1), ReminderStatus.Waiting));
+        _service.Items.Add(new Reminder(Guid.NewGuid(), "Perto", now + TimeSpan.FromHours(1), ReminderStatus.Waiting));
+        _service.Items.Add(new Reminder(Guid.NewGuid(), "Tocando", now, ReminderStatus.Ringing));
+        Assert.False(_reminder.HasScheduled);
+
+        _service.RaiseChanged();
+
+        Assert.True(_reminder.HasScheduled);
+        Assert.Equal(["Perto", "Longe"], _reminder.Scheduled.Select(item => item.Text));
+        Assert.Equal(["Hoje, 16:00", "Amanhã, 15:00"], _reminder.Scheduled.Select(item => item.Time));
+
+        _reminder.DeleteCommand.Execute(_reminder.Scheduled[0]);
+        Assert.Equal([_service.Items[1].Id], _service.Completed);
+    }
+
+    [Fact]
+    public void Create_WhenSavingFails_WarnsAndStaysOpen()
+    {
+        bool created = false;
+        _reminder.Created += (_, _) => created = true;
+        _reminder.Text = "Café";
+        _service.SaveFailed = true;
+
+        _reminder.CreateCommand.Execute(null);
+        _service.RaiseChanged();
+
+        Assert.False(created);
+        Assert.Single(_service.Added);
+        Assert.Empty(_reminder.Text);
+        Assert.NotEmpty(_reminder.SaveNote);
+    }
+
+    [Fact]
     public void Create_ClearsEverythingForTheNextOne()
     {
         bool created = false;
