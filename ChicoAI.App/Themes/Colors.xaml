@@ -43,7 +43,10 @@
     <SolidColorBrush x:Key="MicrophoneOnBrush" Color="#7FE0C3" po:Freeze="True" />
     <SolidColorBrush x:Key="MicrophoneMutedBrush" Color="#FF5C5C" po:Freeze="True" />
 
-    <!-- Painel de configurações -->
+    <!-- O texto traduzido -->
+    <SolidColorBrush x:Key="TranslationBrush" Color="#7FE0C3" po:Freeze="True" />
+
+    <!-- Painel de configurações e cartão do tradutor -->
     <SolidColorBrush x:Key="ConfigBackgroundBrush" Color="#121416" po:Freeze="True" />
     <SolidColorBrush x:Key="DividerBrush" Color="#23272B" po:Freeze="True" />
 

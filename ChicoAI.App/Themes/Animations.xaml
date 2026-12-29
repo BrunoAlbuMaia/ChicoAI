@@ -69,4 +69,14 @@
                          To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
     </Storyboard>
 
+    <!-- A altura do tradutor depende do texto, e quem a anima é o IslandAnimator. -->
+    <Storyboard x:Key="OpenTranslator">
+        <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
+                         To="{x:Static views:IslandMetrics.TranslatorWidth}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusX"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusY"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+    </Storyboard>
+
 </ResourceDictionary>

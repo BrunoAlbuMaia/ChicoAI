@@ -12,6 +12,9 @@ public enum WindowMode
     /// <summary>O painel pequeno de conversa.</summary>
     Chat,
 
+    /// <summary>O painel pequeno do tradutor.</summary>
+    Translator,
+
     /// <summary>O painel grande de configurações.</summary>
     Config
 }

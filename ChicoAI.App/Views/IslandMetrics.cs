@@ -24,6 +24,12 @@ public static class IslandMetrics
     private const double ChatMargin = 16;
     public const double ChatBubbleMaxWidth = (ChatWidth - 2 * ChatMargin) * 0.85;
 
+    public const double TranslatorWidth = ChatWidth;
+
+    // A altura acompanha o texto. A mínima é a do painel vazio.
+    public const double TranslatorMinHeight = 296;
+    public const double TranslatorMaxHeight = ChatHeight;
+
     public const double SmallScale = 0.85;
     public const double MaxScale = 1.25;
 

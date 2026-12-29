@@ -57,8 +57,11 @@ internal static class WindowFraming
     {
         WindowMode.Config => new Size(IslandMetrics.PanelWidth, IslandMetrics.PanelHeight),
 
-        // O chat é mais estreito que a pílula aberta no maior tamanho, então só precisa de altura.
+        // Estes são mais estreitos que a pílula aberta no maior tamanho, então só precisam de altura.
         WindowMode.Chat => new Size(IslandMetrics.SmallWidth, IslandMetrics.ChatHeight),
+
+        // Já com a altura máxima: a janela não muda de tamanho enquanto a pessoa escreve.
+        WindowMode.Translator => new Size(IslandMetrics.SmallWidth, IslandMetrics.TranslatorMaxHeight),
         _ => new Size(IslandMetrics.SmallWidth, IslandMetrics.SmallHeight)
     };
 }
