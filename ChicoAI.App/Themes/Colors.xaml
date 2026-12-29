@@ -10,7 +10,7 @@
     <Color x:Key="IdleEyesColor">#F4F6F8</Color>
     <Color x:Key="ListeningEyesColor">#7FE0C3</Color>
     <Color x:Key="ThinkingEyesColor">#FFD27A</Color>
-    <Color x:Key="AlertEyesColor">#FF8A7A</Color>
+    <Color x:Key="AlertEyesColor">#FF5C5C</Color>
     <Color x:Key="SleepingEyesColor">#7A8694</Color>
 
     <!-- Brilho em degradê: um efeito de desfoque custaria mais para redesenhar. -->
@@ -20,8 +20,8 @@
     <Color x:Key="ListeningGlowEdgeColor">#007FE0C3</Color>
     <Color x:Key="ThinkingGlowColor">#50FFD27A</Color>
     <Color x:Key="ThinkingGlowEdgeColor">#00FFD27A</Color>
-    <Color x:Key="AlertGlowColor">#50FF8A7A</Color>
-    <Color x:Key="AlertGlowEdgeColor">#00FF8A7A</Color>
+    <Color x:Key="AlertGlowColor">#50FF5C5C</Color>
+    <Color x:Key="AlertGlowEdgeColor">#00FF5C5C</Color>
 
     <!-- Verde do Chico: contorno de quem navega pelo teclado e olhos do painel -->
     <SolidColorBrush x:Key="FocusBrush" Color="#7FE0C3" po:Freeze="True" />
@@ -38,6 +38,12 @@
     <!-- Botões -->
     <SolidColorBrush x:Key="ButtonHoverBrush" Color="#1C1F22" po:Freeze="True" />
     <SolidColorBrush x:Key="ButtonPressedBrush" Color="#2A2F34" po:Freeze="True" />
+
+    <!-- A ação principal de um painel -->
+    <SolidColorBrush x:Key="PrimaryButtonBrush" Color="#7FE0C3" po:Freeze="True" />
+    <SolidColorBrush x:Key="PrimaryButtonHoverBrush" Color="#99E8D0" po:Freeze="True" />
+    <SolidColorBrush x:Key="PrimaryButtonPressedBrush" Color="#66C7AA" po:Freeze="True" />
+    <SolidColorBrush x:Key="PrimaryButtonTextBrush" Color="#0B1F19" po:Freeze="True" />
 
     <!-- Microfone: ligado e mutado -->
     <SolidColorBrush x:Key="MicrophoneOnBrush" Color="#7FE0C3" po:Freeze="True" />

@@ -13,10 +13,8 @@ public partial class ChicoWindow : Window
     private readonly IslandAnimator _animator;
     private readonly IslandDrag _drag;
     private GlobalHotkey? _translatorHotkey;
+    private GlobalHotkey? _reminderHotkey;
     private AppSettings _appliedSettings;
-
-    // Os painéis ficam presos no topo e não mudam de tamanho.
-    private bool IsPanelOpen => _viewModel.Mode is WindowMode.Chat or WindowMode.Translator or WindowMode.Config;
 
     public ChicoWindow(ChicoViewModel viewModel)
     {
@@ -39,7 +37,10 @@ public partial class ChicoWindow : Window
     {
         base.OnSourceInitialized(e);
         WindowStyling.HideFromAltTab(this);
-        _translatorHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.T, OnTranslatorHotkey);
+        _translatorHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.T,
+            () => OnHotkey(WindowMode.Translator, _viewModel.ToggleTranslatorCommand));
+        _reminderHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.L,
+            () => OnHotkey(WindowMode.Reminder, _viewModel.ToggleReminderCommand));
     }
 
     protected override void OnDeactivated(EventArgs e)
@@ -51,6 +52,7 @@ public partial class ChicoWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _translatorHotkey?.Dispose();
+        _reminderHotkey?.Dispose();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _animator.Completed -= OnAnimationCompleted;
         _animator.Detach();
@@ -97,12 +99,16 @@ public partial class ChicoWindow : Window
 
     private void PrepareForMode()
     {
-        if (IsPanelOpen)
+        if (_viewModel.IsPanelOpen)
         {
             WindowFraming.MakeRoomForPanel(this, _viewModel.Mode, _appliedSettings.TopOffset);
 
             // Aberto pelo ícone da bandeja, o painel ainda não teria o teclado, e o Esc não funcionaria.
-            Activate();
+            // O alerta se abre sozinho, e pedir o teclado o tiraria de quem está escrevendo em outro programa.
+            if (_viewModel.Mode is not WindowMode.Alert)
+            {
+                Activate();
+            }
         }
     }
 
@@ -121,34 +127,34 @@ public partial class ChicoWindow : Window
         }
 
         // Com um painel aberto, o tamanho novo aparece quando ele voltar a ser pílula.
-        if (_appliedSettings.Size != previous.Size && !IsPanelOpen)
+        if (_appliedSettings.Size != previous.Size && !_viewModel.IsPanelOpen)
         {
             _animator.UpdateScale(_appliedSettings.Size);
         }
     }
 
-    private bool CanDrag() => !IsPanelOpen && _appliedSettings.CanDrag;
+    private bool CanDrag() => !_viewModel.IsPanelOpen && _appliedSettings.CanDrag;
 
     private void RegisterInteraction() => _viewModel.RegisterInteractionCommand.Execute(null);
 
     private void OnAnimationCompleted(object? sender, EventArgs e) =>
         WindowFraming.ReleaseRoom(this, Island, IslandScale, _viewModel.Mode);
 
-    private void OnTranslatorHotkey()
+    private void OnHotkey(WindowMode panel, ICommand toggle)
     {
         // Aberto, mas atrás de outro programa: a pessoa quer voltar a escrever nele, e não fechá-lo.
-        if (_viewModel.Mode is WindowMode.Translator && !IsActive)
+        if (_viewModel.Mode == panel && !IsActive)
         {
             Activate();
         }
         else
         {
-            _viewModel.ToggleTranslatorCommand.Execute(null);
+            toggle.Execute(null);
         }
     }
 
-    private void OnTranslatorSizeChanged(object sender, SizeChangedEventArgs e) =>
-        _animator.FitTranslator(e.NewSize.Height);
+    private void OnFittedPanelSizeChanged(object sender, SizeChangedEventArgs e) =>
+        _animator.FitPanel((WindowMode)((FrameworkElement)sender).Tag, e.NewSize.Height);
 
     private void OnIslandMouseEnter(object sender, MouseEventArgs e) => RegisterInteraction();
 
