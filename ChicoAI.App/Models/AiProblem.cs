@@ -7,5 +7,7 @@ public enum AiProblem
     NoCredit,
     ModelNotFound,
     RateLimited,
+    LimitReached,
+    UsageUnavailable,
     Unavailable
 }

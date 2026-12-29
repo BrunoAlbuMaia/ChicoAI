@@ -66,7 +66,7 @@ public sealed partial class TranslatorViewModel(
     private static string NameOf(Language language) =>
         language is Language.Portuguese ? "Português" : "Inglês";
 
-    private static string MessageFor(TranslationException error) => error switch
+    private static string MessageFor(ChicoApiException error) => error switch
     {
         { IsTokenRejected: true } => TokenRejectedMessage,
         { IsOffline: true } => OfflineMessage,
@@ -142,7 +142,7 @@ public sealed partial class TranslatorViewModel(
         {
             // Um pedido mais novo tomou o lugar deste, e é ele quem atualiza a tela.
         }
-        catch (TranslationException error)
+        catch (ChicoApiException error)
         {
             if (_current == request)
             {

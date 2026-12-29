@@ -73,14 +73,17 @@ public partial class App : Application
         services.AddSingleton<SectionViewModel, AudioSectionViewModel>();
         services.AddSingleton<SectionViewModel, GeneralSectionViewModel>();
         services.AddSingleton<SectionViewModel, ConnectionSectionViewModel>();
+        services.AddSingleton<SectionViewModel, SpendingSectionViewModel>();
         services.AddSingleton<SectionViewModel, UsageSectionViewModel>();
 
         services.AddSingleton<IChatService, ChatFakeService>();
         services.AddSingleton<IClipboard, WindowsClipboard>();
         services.AddSingleton(TimeProvider.System);
 
-        services.AddSingleton<ITranslatorService>(provider =>
-            new TranslatorApiService(new SocketsHttpHandler(), provider.GetRequiredService<ISettingsManager>()));
+        services.AddSingleton(provider =>
+            new ChicoApiClient(new SocketsHttpHandler(), provider.GetRequiredService<ISettingsManager>()));
+        services.AddSingleton<ITranslatorService, TranslatorApiService>();
+        services.AddSingleton<IAiSpendingService, AiSpendingApiService>();
 
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();
