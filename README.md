@@ -11,12 +11,13 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 </div>
 
 > [!NOTE]
-> O Chico está em desenvolvimento. Por enquanto existe só a interface: o chat responde com frases de exemplo, sem IA, e o microfone é só visual.
+> O Chico está em desenvolvimento. O chat responde com frases de exemplo, sem IA, e o microfone é só visual. O tradutor funciona, mas precisa da [ChicoAPI](https://github.com/BrunoAlbuMaia/ChicoAPI) ligada no mesmo computador, e o instalador ainda não a traz.
 
 ## O que ele já faz
 
 - Segue o mouse com os olhos, pisca e dorme quando fica sem uso.
-- Cresce ao ser clicado e mostra o chat, o microfone e as configurações.
+- Cresce ao ser clicado e mostra o chat, o microfone, o tradutor e as configurações.
+- Traduz textos entre português e inglês, com a ChicoAPI ligada.
 - Pode ser arrastado pela tela.
 - Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
 - Fica perto do relógio, sem ocupar a barra de tarefas.
@@ -43,7 +44,9 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Mostrar as opções | Clique no Chico |
 | Abrir as configurações | Clique na engrenagem |
 | Abrir o chat | Clique no balão, ou `Ctrl+Espaço` com o Chico em foco |
-| Enviar ou quebrar a linha | `Enter` ou `Shift+Enter` |
+| Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
+| Enviar no chat ou quebrar a linha | `Enter` ou `Shift+Enter` |
+| Inverter os idiomas | Clique nas setas entre eles |
 | Recolher | Aperte `Esc` ou clique nos olhos |
 | Mudar de lugar | Arraste o Chico |
 | Esconder ou mostrar | Use o ícone perto do relógio |
@@ -51,7 +54,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 
 ## Privacidade
 
-O Chico não envia nada pela internet. As configurações ficam só no seu computador, em `%LocalAppData%\ChicoAI`.
+O Chico não envia nada pela internet. O que você escreve no tradutor vai só para a ChicoAPI, no seu próprio computador, e não é gravado pelo Chico. As configurações ficam só no seu computador, em `%LocalAppData%\ChicoAI`.
 
 ## Para quem programa
 

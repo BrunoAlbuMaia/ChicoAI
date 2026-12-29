@@ -12,10 +12,11 @@ public partial class ChicoWindow : Window
     private readonly ChicoViewModel _viewModel;
     private readonly IslandAnimator _animator;
     private readonly IslandDrag _drag;
+    private GlobalHotkey? _translatorHotkey;
     private AppSettings _appliedSettings;
 
-    // O painel de chat e o de configurações ficam presos no topo e não mudam de tamanho.
-    private bool IsPanelOpen => _viewModel.Mode is WindowMode.Chat or WindowMode.Config;
+    // Os painéis ficam presos no topo e não mudam de tamanho.
+    private bool IsPanelOpen => _viewModel.Mode is WindowMode.Chat or WindowMode.Translator or WindowMode.Config;
 
     public ChicoWindow(ChicoViewModel viewModel)
     {
@@ -26,7 +27,7 @@ public partial class ChicoWindow : Window
         viewModel.PropertyChanged += OnViewModelChanged;
 
         _appliedSettings = viewModel.Settings;
-        _animator = new IslandAnimator(this, IslandScale, _appliedSettings.Size);
+        _animator = new IslandAnimator(this, Island, IslandScale, _appliedSettings.Size);
         _animator.Completed += OnAnimationCompleted;
         _drag = new IslandDrag(this, CanDrag, RegisterInteraction);
 
@@ -38,6 +39,7 @@ public partial class ChicoWindow : Window
     {
         base.OnSourceInitialized(e);
         WindowStyling.HideFromAltTab(this);
+        _translatorHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.T, OnTranslatorHotkey);
     }
 
     protected override void OnDeactivated(EventArgs e)
@@ -48,6 +50,7 @@ public partial class ChicoWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _translatorHotkey?.Dispose();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _animator.Completed -= OnAnimationCompleted;
         _animator.Detach();
@@ -130,6 +133,22 @@ public partial class ChicoWindow : Window
 
     private void OnAnimationCompleted(object? sender, EventArgs e) =>
         WindowFraming.ReleaseRoom(this, Island, IslandScale, _viewModel.Mode);
+
+    private void OnTranslatorHotkey()
+    {
+        // Aberto, mas atrás de outro programa: a pessoa quer voltar a escrever nele, e não fechá-lo.
+        if (_viewModel.Mode is WindowMode.Translator && !IsActive)
+        {
+            Activate();
+        }
+        else
+        {
+            _viewModel.ToggleTranslatorCommand.Execute(null);
+        }
+    }
+
+    private void OnTranslatorSizeChanged(object sender, SizeChangedEventArgs e) =>
+        _animator.FitTranslator(e.NewSize.Height);
 
     private void OnIslandMouseEnter(object sender, MouseEventArgs e) => RegisterInteraction();
 

@@ -10,17 +10,26 @@ namespace ChicoAI.App.ViewModels;
 /// <summary>Guarda o estado da tela do Chico e os comandos que o alteram.</summary>
 public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 {
+    private static readonly TimeSpan SmileTime = TimeSpan.FromMilliseconds(1200);
+
     private readonly IInactivityTimer _inactivityTimer;
     private readonly ISettingsManager _settingsManager;
+    private readonly TimeProvider _time;
+    private int _smiles;
 
     public ChicoViewModel(
         IInactivityTimer inactivityTimer,
         ISettingsManager settingsManager,
         ConfigViewModel config,
-        ChatViewModel chat)
+        ChatViewModel chat,
+        TranslatorViewModel translator,
+        TimeProvider time)
     {
         Config = config;
         Chat = chat;
+        Translator = translator;
+        Translator.Copied += OnTranslationCopied;
+        _time = time;
         Chat.PropertyChanged += OnChatChanged;
         _settingsManager = settingsManager;
         _settingsManager.Changed += OnSettingsChanged;
@@ -34,6 +43,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     /// <summary>O conteúdo do painel de chat.</summary>
     public ChatViewModel Chat { get; }
+
+    /// <summary>O conteúdo do painel do tradutor.</summary>
+    public TranslatorViewModel Translator { get; }
 
     /// <summary>As escolhas em uso, para a tela do Chico segui-las.</summary>
     public AppSettings Settings => _settingsManager.Current;
@@ -55,6 +67,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         Chat.PropertyChanged -= OnChatChanged;
+        Translator.Copied -= OnTranslationCopied;
         _inactivityTimer.Elapsed -= OnInactivityElapsed;
         _settingsManager.Changed -= OnSettingsChanged;
     }
@@ -93,6 +106,29 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void OpenTranslator()
+    {
+        // Pelo atalho, o Chico pode estar escondido, e uma janela escondida não recebe o teclado.
+        IsVisible = true;
+        Mode = WindowMode.Translator;
+        RegisterInteraction();
+    }
+
+    /// <summary>O que o atalho faz: abre o tradutor ou, já aberto, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void ToggleTranslator()
+    {
+        if (Mode is WindowMode.Translator)
+        {
+            Collapse();
+        }
+        else
+        {
+            OpenTranslator();
+        }
+    }
+
+    [RelayCommand]
     private void OpenConfig()
     {
         // Aparece antes de abrir, porque uma janela escondida não recebe o teclado.
@@ -109,7 +145,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         RegisterInteraction();
     }
 
-    /// <summary>Um clique fora só recolhe os botões. O chat e as configurações continuam.</summary>
+    /// <summary>Um clique fora só recolhe os botões. Os painéis continuam.</summary>
     [RelayCommand]
     private void ClickOutside()
     {
@@ -159,7 +195,22 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName is nameof(ChatViewModel.IsThinking))
         {
-            SetState(Chat.IsThinking ? AgentState.Thinking : AgentState.Idle);
+            SetState(StateFromChat());
+        }
+    }
+
+    private AgentState StateFromChat() => Chat.IsThinking ? AgentState.Thinking : AgentState.Idle;
+
+    private async void OnTranslationCopied(object? sender, EventArgs e)
+    {
+        int smile = ++_smiles;
+        SetState(AgentState.Happy);
+        await Task.Delay(SmileTime, _time);
+
+        // Copiar de novo estende o sorriso, e outro estado pode ter chegado no meio.
+        if (smile == _smiles && State is AgentState.Happy)
+        {
+            SetState(StateFromChat());
         }
     }
 

@@ -168,6 +168,58 @@ public sealed class ChicoViewModelTests
     }
 
     [Fact]
+    public void OpenTranslator_StopsTimer_AndCollapseClosesIt()
+    {
+        var (chico, inactivityTimer, _) = Create();
+
+        chico.OpenTranslatorCommand.Execute(null);
+
+        Assert.Equal(WindowMode.Translator, chico.Mode);
+        Assert.True(inactivityTimer.IsStopped);
+
+        chico.CollapseCommand.Execute(null);
+
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+        Assert.False(inactivityTimer.IsStopped);
+    }
+
+    [Fact]
+    public async Task CopyingTranslation_MakesChicoSmileForAMoment()
+    {
+        var time = new ManualTimeProvider();
+        var translatorService = new ControlledTranslatorService();
+        var (chico, _, _) = Create(translatorService: translatorService, timeProvider: time);
+        chico.Translator.Draft = "Oi";
+        Task translating = chico.Translator.TranslateCommand.ExecuteAsync(null);
+        translatorService.Requests[0].Reply.SetResult(new Translation("Hi", Language.Portuguese, Language.English));
+        await translating;
+
+        chico.Translator.CopyCommand.Execute(null);
+
+        Assert.Equal(AgentState.Happy, chico.State);
+
+        time.Advance(TimeSpan.FromSeconds(2));
+        Assert.True(SpinWait.SpinUntil(() => chico.State is AgentState.Idle, TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    public void ToggleTranslator_ShowsHiddenChico_AndClosesWhenOpen()
+    {
+        var (chico, _, _) = Create();
+        chico.ToggleVisibilityCommand.Execute(null);
+
+        chico.ToggleTranslatorCommand.Execute(null);
+
+        Assert.True(chico.IsVisible);
+        Assert.Equal(WindowMode.Translator, chico.Mode);
+
+        chico.ToggleTranslatorCommand.Execute(null);
+
+        Assert.True(chico.IsVisible);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+    }
+
+    [Fact]
     public void ClickOutside_ClosesOnlyTheOptions()
     {
         var (chico, _, _) = Create();
@@ -181,14 +233,21 @@ public sealed class ChicoViewModelTests
         chico.ClickOutsideCommand.Execute(null);
         Assert.Equal(WindowMode.Chat, chico.Mode);
 
+        chico.OpenTranslatorCommand.Execute(null);
+        chico.ClickOutsideCommand.Execute(null);
+        Assert.Equal(WindowMode.Translator, chico.Mode);
+
         chico.OpenConfigCommand.Execute(null);
         chico.ClickOutsideCommand.Execute(null);
         Assert.Equal(WindowMode.Config, chico.Mode);
     }
 
     private static (ChicoViewModel Chico, FakeInactivityTimer Timer, SettingsManager SettingsManager) Create(
-        IChatService? chatService = null)
+        IChatService? chatService = null,
+        ITranslatorService? translatorService = null,
+        TimeProvider? timeProvider = null)
     {
+        TimeProvider time = timeProvider ?? new ManualTimeProvider();
         var settingsManager = new SettingsManager(new FakeStorage());
         var inactivityTimer = new FakeInactivityTimer();
         var config = new ConfigViewModel(
@@ -198,7 +257,9 @@ public sealed class ChicoViewModelTests
             inactivityTimer,
             settingsManager,
             config,
-            new ChatViewModel(chatService ?? new ControlledChatService()));
+            new ChatViewModel(chatService ?? new ControlledChatService()),
+            new TranslatorViewModel(translatorService ?? new ControlledTranslatorService(), new FakeClipboard(), time),
+            time);
 
         return (chico, inactivityTimer, settingsManager);
     }

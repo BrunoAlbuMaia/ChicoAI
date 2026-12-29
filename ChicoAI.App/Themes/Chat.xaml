@@ -37,6 +37,32 @@
         </Setter>
     </Style>
 
+    <!-- Área que rola com a barra fina, no chat e no tradutor. -->
+    <Style x:Key="ThinScrollViewer" TargetType="ScrollViewer">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <!-- O fundo transparente faz a roda funcionar também nos espaços vazios. -->
+                    <Grid Background="Transparent">
+                        <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" />
+                        <!-- Sobre a margem, para não estreitar o texto quando aparecer. -->
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Margin="0,0,-12,0"
+                                   HorizontalAlignment="Right"
+                                   Style="{StaticResource ThinScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A lista de mensagens. Só as que aparecem na tela são criadas. -->
     <Style x:Key="MessageList" TargetType="ItemsControl">
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -54,24 +80,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ItemsControl">
-                    <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" Focusable="False">
-                        <ScrollViewer.Template>
-                            <ControlTemplate TargetType="ScrollViewer">
-                                <!-- O fundo transparente faz a roda funcionar também nos espaços vazios. -->
-                                <Grid Background="Transparent">
-                                    <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" />
-                                    <!-- Sobre a margem, para não estreitar as mensagens quando aparecer. -->
-                                    <ScrollBar x:Name="PART_VerticalScrollBar"
-                                               Margin="0,0,-12,0"
-                                               HorizontalAlignment="Right"
-                                               Style="{StaticResource ThinScrollBar}"
-                                               Maximum="{TemplateBinding ScrollableHeight}"
-                                               ViewportSize="{TemplateBinding ViewportHeight}"
-                                               Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
-                                               Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
-                                </Grid>
-                            </ControlTemplate>
-                        </ScrollViewer.Template>
+                    <ScrollViewer Style="{StaticResource ThinScrollViewer}" CanContentScroll="True">
                         <ItemsPresenter />
                     </ScrollViewer>
                 </ControlTemplate>
@@ -79,7 +88,7 @@
         </Setter>
     </Style>
 
-    <!-- O campo de escrever. O fundo e o microfone ficam na ChatView. -->
+    <!-- O campo de escrever. O fundo fica em quem o usa: a ChatView e a TranslatorView. -->
     <Style x:Key="ChatField" TargetType="TextBox">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -89,19 +98,20 @@
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="MaxLines" Value="4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Grid Background="Transparent">
                         <TextBlock x:Name="Hint"
                                    Margin="2,0,0,0"
-                                   VerticalAlignment="Center"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                    Text="{TemplateBinding Tag}"
                                    Foreground="{StaticResource SecondaryTextBrush}"
                                    IsHitTestVisible="False"
                                    Visibility="Collapsed" />
                         <ScrollViewer x:Name="PART_ContentHost"
-                                      VerticalAlignment="Center"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                       Focusable="False"
                                       HorizontalScrollBarVisibility="Hidden"
                                       VerticalScrollBarVisibility="Hidden" />
