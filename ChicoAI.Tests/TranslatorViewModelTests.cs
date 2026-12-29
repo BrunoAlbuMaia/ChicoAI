@@ -75,13 +75,14 @@ public sealed class TranslatorViewModelTests
     }
 
     [Theory]
-    [InlineData(true, "desligado")]
-    [InlineData(false, "Não consegui traduzir")]
-    public async Task Failure_ShowsWarningKeepsDraft_AndRetryClearsIt(bool isOffline, string expected)
+    [InlineData(true, false, "não respondeu")]
+    [InlineData(false, true, "recusou o token")]
+    [InlineData(false, false, "Não consegui traduzir")]
+    public async Task Failure_ShowsWarningKeepsDraft_AndRetryClearsIt(bool isOffline, bool isTokenRejected, string expected)
     {
         _translator.Draft = "Olá";
         Task failing = _translator.TranslateCommand.ExecuteAsync(null);
-        _service.Requests[0].Reply.SetException(new TranslationException(isOffline));
+        _service.Requests[0].Reply.SetException(new TranslationException(isOffline) { IsTokenRejected = isTokenRejected });
         await failing;
 
         Assert.Contains(expected, _translator.Error);
@@ -92,6 +93,20 @@ public sealed class TranslatorViewModelTests
 
         Assert.Null(_translator.Error);
         Assert.Equal(Hello, _translator.Translation);
+    }
+
+    [Fact]
+    public async Task AiFailure_ShowsTheTranslation_AndANotice()
+    {
+        await TranslateAsync("Olá", Hello with { AiProblem = AiProblem.NoCredit });
+
+        Assert.Equal("Hello", _translator.Translation?.Text);
+        Assert.Null(_translator.Error);
+        Assert.Equal("Sem IA: conta sem crédito", _translator.Status);
+
+        await TranslateAsync("Oi", Hello);
+
+        Assert.Equal("", _translator.Status);
     }
 
     [Fact]

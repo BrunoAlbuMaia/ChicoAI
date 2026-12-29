@@ -14,7 +14,8 @@ public sealed partial class TranslatorViewModel(
     /// <summary>O limite da ChicoAPI, em letras.</summary>
     public const int MaxTextLength = 5000;
 
-    private const string OfflineMessage = "O tradutor está desligado. Ligue a ChicoAPI e tente de novo.";
+    private const string OfflineMessage = "O tradutor não respondeu. Veja se a ChicoAPI está ligada e se o endereço, em Configurações, está certo.";
+    private const string TokenRejectedMessage = "A ChicoAPI recusou o token. Confira em Configurações, na seção Conexão.";
     private const string FailureMessage = "Não consegui traduzir.";
     private const string TranslatingMessage = "Traduzindo...";
     private const string CopyFailedMessage = "Não consegui copiar";
@@ -64,6 +65,13 @@ public sealed partial class TranslatorViewModel(
 
     private static string NameOf(Language language) =>
         language is Language.Portuguese ? "Português" : "Inglês";
+
+    private static string MessageFor(TranslationException error) => error switch
+    {
+        { IsTokenRejected: true } => TokenRejectedMessage,
+        { IsOffline: true } => OfflineMessage,
+        _ => FailureMessage
+    };
 
     partial void OnDraftChanged(string value) => TranslateAfterPauseCommand.Execute(null);
 
@@ -138,7 +146,7 @@ public sealed partial class TranslatorViewModel(
         {
             if (_current == request)
             {
-                Finish(translation: null, error.IsOffline ? OfflineMessage : FailureMessage);
+                Finish(translation: null, MessageFor(error));
             }
         }
         finally
@@ -154,6 +162,6 @@ public sealed partial class TranslatorViewModel(
     {
         Translation = translation;
         Error = error;
-        Status = "";
+        Status = translation?.AiProblem is { } problem ? $"Sem IA: {AiProblemText.For(problem)}" : "";
     }
 }

@@ -24,6 +24,9 @@
         <DataTemplate DataType="{x:Type config:GeneralSectionViewModel}">
             <local:GeneralSectionView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type config:ConnectionSectionViewModel}">
+            <local:ConnectionSectionView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type config:UsageSectionViewModel}">
             <local:UsageSectionView />
         </DataTemplate>
