@@ -21,6 +21,9 @@ public enum WindowMode
     /// <summary>O painel pequeno que avisa a hora de um lembrete.</summary>
     Alert,
 
+    /// <summary>O painel de abrir um app favorito.</summary>
+    Search,
+
     /// <summary>O painel grande de configurações.</summary>
     Config
 }

@@ -14,6 +14,7 @@ public partial class ChicoWindow : Window
     private readonly IslandDrag _drag;
     private GlobalHotkey? _translatorHotkey;
     private GlobalHotkey? _reminderHotkey;
+    private GlobalHotkey? _searchHotkey;
     private AppSettings _appliedSettings;
 
     public ChicoWindow(ChicoViewModel viewModel)
@@ -41,6 +42,8 @@ public partial class ChicoWindow : Window
             () => OnHotkey(WindowMode.Translator, _viewModel.ToggleTranslatorCommand));
         _reminderHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.L,
             () => OnHotkey(WindowMode.Reminder, _viewModel.ToggleReminderCommand));
+        _searchHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.B,
+            () => OnHotkey(WindowMode.Search, _viewModel.ToggleSearchCommand));
     }
 
     protected override void OnDeactivated(EventArgs e)
@@ -53,6 +56,7 @@ public partial class ChicoWindow : Window
     {
         _translatorHotkey?.Dispose();
         _reminderHotkey?.Dispose();
+        _searchHotkey?.Dispose();
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _animator.Completed -= OnAnimationCompleted;
         _animator.Detach();

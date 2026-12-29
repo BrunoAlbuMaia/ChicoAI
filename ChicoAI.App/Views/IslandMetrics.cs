@@ -36,6 +36,10 @@ public static class IslandMetrics
     public const double ReminderMaxHeight = ChatHeight;
     public const double AlertMinHeight = 187;
 
+    public const double SearchWidth = 520;
+    public const double SearchMinHeight = 260;
+    public const double SearchMaxHeight = ChatHeight;
+
     public const double SmallScale = 0.85;
     public const double MaxScale = 1.25;
 
@@ -51,5 +55,7 @@ public static class IslandMetrics
 
     // A janela pequena comporta a pílula no maior tamanho, centralizada no palco.
     public const double SmallWidth = PanelWidth / 2 + (ExpandedPillWidth / 2 + PillHorizontalMargin) * MaxScale;
+    // A janela é presa à esquerda do palco, e a busca fica no centro dele.
+    public const double SearchWindowWidth = (PanelWidth + SearchWidth) / 2;
     public const double SmallHeight = (ExpandedPillHeight + PillVerticalMargin) * MaxScale;
 }

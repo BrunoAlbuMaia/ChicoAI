@@ -23,6 +23,8 @@ public partial class App : Application
 
     private static readonly string SettingsFile = Path.Combine(DataFolder, "configuracoes.json");
     private static readonly string RemindersFile = Path.Combine(DataFolder, "lembretes.json");
+    private static readonly string FavoritesFile = Path.Combine(DataFolder, "favoritos.json");
+    private static readonly string IconsFolder = Path.Combine(DataFolder, "icones");
 
     private const string WindowsKey = @"Software\Microsoft\Windows\CurrentVersion";
 
@@ -110,11 +112,18 @@ public partial class App : Application
         services.AddSingleton<IReminderSound, WindowsReminderSound>();
         services.AddSingleton<IReminderService, ReminderService>();
 
+        services.AddSingleton<IFavoritesStorage>(_ => new FavoritesStorage(FavoritesFile));
+        services.AddSingleton<IAppCatalog, WindowsAppCatalog>();
+        services.AddSingleton<IAppLauncher, WindowsAppLauncher>();
+        services.AddSingleton<IAppIcons>(_ => new WindowsAppIcons(IconsFolder));
+        services.AddSingleton<IFilePicker, WindowsFilePicker>();
+
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();
         services.AddSingleton<TranslatorViewModel>();
         services.AddSingleton<ReminderViewModel>();
         services.AddSingleton<AlertViewModel>();
+        services.AddSingleton<SearchViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();

@@ -22,6 +22,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 - Deixa escolher o endereço e o token da ChicoAPI.
 - Traduz com IA, se você informar a sua chave da OpenAI.
 - Mostra quanto a IA gastou no mês e deixa mudar o limite.
+- Abre os seus apps favoritos pelo teclado, com os ícones de verdade.
 - Pode ser arrastado pela tela.
 - Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
 - Fica perto do relógio, sem ocupar a barra de tarefas.
@@ -49,6 +50,8 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Abrir as configurações | Clique na engrenagem |
 | Abrir o chat | Clique no balão, ou `Ctrl+Espaço` com o Chico em foco |
 | Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
+| Abrir um app favorito | `Alt+B` em qualquer programa, algumas letras e `Enter` |
+| Escolher os favoritos | Na busca, clique em **Adicionar**. Para tirar um, botão direito nele |
 | Criar, ver ou apagar lembretes | `Alt+L` em qualquer programa |
 | Responder a um lembrete | Clique em **Concluir** ou **Adiar 10 min**. Sem resposta, os olhos ficam vermelhos: clique neles para reabrir |
 | Desligar o som dos lembretes | Configurações, **Áudio** |
@@ -68,7 +71,7 @@ O que você escreve no tradutor vai só para a ChicoAPI e não é gravado pelo C
 
 Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois, só quanto cada uso gastou e o limite que você escolheu. Sem a chave, nada vai para a OpenAI.
 
-As configurações e os lembretes ficam só no seu computador, em `%LocalAppData%\ChicoAI`. O token e a chave ficam criptografados pelo Windows; o texto dos lembretes, não.
+As configurações, os lembretes e os apps favoritos ficam só no seu computador, em `%LocalAppData%\ChicoAI`. O token e a chave ficam criptografados pelo Windows; o resto, não.
 
 Os lembretes só avisam com o computador ligado e o Chico aberto. Os que vencerem antes disso avisam quando ele abrir.
 
