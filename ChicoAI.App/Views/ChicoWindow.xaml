@@ -6,6 +6,7 @@
         xmlns:controls="clr-namespace:ChicoAI.App.Views.Controls"
         xmlns:models="clr-namespace:ChicoAI.App.Models"
         xmlns:reminders="clr-namespace:ChicoAI.App.Views.Reminders"
+        xmlns:search="clr-namespace:ChicoAI.App.Views.Search"
         xmlns:translator="clr-namespace:ChicoAI.App.Views.Translator"
         xmlns:views="clr-namespace:ChicoAI.App.Views"
         Title="Chico"
@@ -20,11 +21,12 @@
         WindowStartupLocation="Manual">
 
     <Window.InputBindings>
-        <KeyBinding Key="Escape" Command="{Binding CollapseCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding GoBackCommand}" />
         <KeyBinding Key="Space" Modifiers="Control" Command="{Binding OpenChatCommand}" />
         <!-- Só valem se outro programa já tiver tomado estes atalhos. Senão, quem recebe a tecla é o GlobalHotkey. -->
         <KeyBinding Key="T" Modifiers="Alt" Command="{Binding ToggleTranslatorCommand}" />
         <KeyBinding Key="L" Modifiers="Alt" Command="{Binding ToggleReminderCommand}" />
+        <KeyBinding Key="B" Modifiers="Alt" Command="{Binding ToggleSearchCommand}" />
     </Window.InputBindings>
 
     <Window.ContextMenu>
@@ -181,6 +183,19 @@
                         </DataTemplate>
                     </ContentControl.ContentTemplate>
                 </ContentControl>
+                <ContentControl x:Name="SearchPanel"
+                                Focusable="False"
+                                Opacity="0"
+                                Visibility="Collapsed"
+                                SizeChanged="OnFittedPanelSizeChanged"
+                                Tag="{x:Static models:WindowMode.Search}"
+                                Content="{Binding Search}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate>
+                            <search:SearchView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
             </StackPanel>
 
             <!-- Os olhos ficam na parte de cima mesmo com um painel aberto. -->
@@ -236,6 +251,11 @@
                                             <Setter Property="IsEngaged" Value="True" />
                                             <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
                                             <Setter Property="LooksDown" Value="{Binding NewReminder.IsWriting}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Search}">
+                                            <Setter Property="IsEngaged" Value="True" />
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
+                                            <Setter Property="LooksDown" Value="{Binding Search.IsWriting}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Alert}">
                                             <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />

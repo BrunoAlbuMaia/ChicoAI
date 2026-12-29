@@ -28,6 +28,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         TranslatorViewModel translator,
         ReminderViewModel newReminder,
         AlertViewModel alerts,
+        SearchViewModel search,
         TimeProvider time)
     {
         Config = config;
@@ -40,6 +41,8 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Alerts.PropertyChanged += OnAlertsChanged;
         Alerts.Arrived += OnAlertArrived;
         Alerts.Unanswered += OnAlertUnanswered;
+        Search = search;
+        Search.Opened += OnAppOpened;
         _time = time;
         Chat.PropertyChanged += OnChatChanged;
         _settingsManager = settingsManager;
@@ -63,6 +66,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     /// <summary>O conteúdo do alerta de um lembrete.</summary>
     public AlertViewModel Alerts { get; }
+
+    /// <summary>O conteúdo da busca rápida.</summary>
+    public SearchViewModel Search { get; }
 
     /// <summary>As escolhas em uso, para a tela do Chico segui-las.</summary>
     public AppSettings Settings => _settingsManager.Current;
@@ -96,6 +102,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Alerts.PropertyChanged -= OnAlertsChanged;
         Alerts.Arrived -= OnAlertArrived;
         Alerts.Unanswered -= OnAlertUnanswered;
+        Search.Opened -= OnAppOpened;
         _inactivityTimer.Elapsed -= OnInactivityElapsed;
         _settingsManager.Changed -= OnSettingsChanged;
     }
@@ -107,10 +114,16 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         UpdateInactivityTimer();
     }
 
-    partial void OnModeChanged(WindowMode value)
+    partial void OnModeChanged(WindowMode oldValue, WindowMode newValue)
     {
+        // Ao fechar, e não ao abrir, para a lista de apps e os ícones não ficarem na memória.
+        if (oldValue is WindowMode.Search)
+        {
+            Search.ResetCommand.Execute(null);
+        }
+
         // O tempo de resposta só corre com o alerta na tela.
-        if (value is WindowMode.Alert)
+        if (newValue is WindowMode.Alert)
         {
             Alerts.WaitForAnswerCommand.Execute(null);
         }
@@ -189,6 +202,21 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         RegisterInteraction();
     }
 
+    /// <summary>O que o atalho faz: abre a busca rápida ou, já aberta, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void ToggleSearch()
+    {
+        if (Mode is WindowMode.Search)
+        {
+            Collapse();
+            return;
+        }
+
+        IsVisible = true;
+        Mode = WindowMode.Search;
+        RegisterInteraction();
+    }
+
     [RelayCommand]
     private void OpenConfig()
     {
@@ -213,11 +241,25 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         RegisterInteraction();
     }
 
-    /// <summary>Um clique fora só recolhe os botões. Os painéis continuam.</summary>
+    /// <summary>O que o Esc faz: volta da escolha de um app para os favoritos ou, no resto, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void GoBack()
+    {
+        if (Mode is WindowMode.Search && Search.IsAdding)
+        {
+            Search.ResetCommand.Execute(null);
+        }
+        else
+        {
+            Collapse();
+        }
+    }
+
+    /// <summary>Um clique fora recolhe os botões e a busca, em que nada se perde. Os outros painéis continuam.</summary>
     [RelayCommand]
     private void ClickOutside()
     {
-        if (Mode is WindowMode.Open)
+        if (Mode is WindowMode.Open || (Mode is WindowMode.Search && !Search.IsPickingFile))
         {
             Collapse();
         }
@@ -310,6 +352,15 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         else if (Mode is not WindowMode.Alert)
         {
             _hasUnseenAlert = true;
+        }
+    }
+
+    // O app aberto pode já ter tomado a frente, o que também recolhe o Chico.
+    private void OnAppOpened(object? sender, EventArgs e)
+    {
+        if (Mode is WindowMode.Search)
+        {
+            Collapse();
         }
     }
 

@@ -79,4 +79,14 @@
                          To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
     </Storyboard>
 
+    <!-- A busca é igual, só que mais larga. -->
+    <Storyboard x:Key="OpenSearch">
+        <DoubleAnimation Storyboard.TargetName="Island" Storyboard.TargetProperty="Width"
+                         To="{x:Static views:IslandMetrics.SearchWidth}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusX"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+        <DoubleAnimation Storyboard.TargetName="IslandBackground" Storyboard.TargetProperty="RadiusY"
+                         To="{x:Static views:IslandMetrics.PanelRadius}" Duration="0:0:0.36" EasingFunction="{StaticResource OpenPanelEase}" />
+    </Storyboard>
+
 </ResourceDictionary>
