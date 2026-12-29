@@ -5,6 +5,7 @@
         xmlns:config="clr-namespace:ChicoAI.App.Views.Config"
         xmlns:controls="clr-namespace:ChicoAI.App.Views.Controls"
         xmlns:models="clr-namespace:ChicoAI.App.Models"
+        xmlns:translator="clr-namespace:ChicoAI.App.Views.Translator"
         xmlns:views="clr-namespace:ChicoAI.App.Views"
         Title="Chico"
         WindowStyle="None"
@@ -20,6 +21,8 @@
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding CollapseCommand}" />
         <KeyBinding Key="Space" Modifiers="Control" Command="{Binding OpenChatCommand}" />
+        <!-- Só vale se outro programa já tiver tomado o Alt+T. Senão, quem recebe a tecla é o GlobalHotkey. -->
+        <KeyBinding Key="T" Modifiers="Alt" Command="{Binding ToggleTranslatorCommand}" />
     </Window.InputBindings>
 
     <Window.ContextMenu>
@@ -62,6 +65,9 @@
                             <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
                                 <Setter Property="IsEnabled" Value="False" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Translator}">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
                                 <Setter Property="IsEnabled" Value="False" />
                             </DataTrigger>
@@ -87,6 +93,9 @@
                                 <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
                                     <Setter Property="Stroke" Value="{x:Null}" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Translator}">
+                                    <Setter Property="Stroke" Value="{x:Null}" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
                                     <Setter Property="Stroke" Value="{x:Null}" />
                                 </DataTrigger>
@@ -110,11 +119,17 @@
                         <TextBlock Style="{StaticResource MicrophoneIcon}" />
                     </Button>
                 </StackPanel>
-                <Button HorizontalAlignment="Right"
-                        Style="{StaticResource CircleButton}"
-                        Content="&#xE713;"
-                        Command="{Binding OpenConfigCommand}"
-                        AutomationProperties.Name="Configurações" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource CircleButton}"
+                            Content="&#xE8C1;"
+                            Command="{Binding OpenTranslatorCommand}"
+                            AutomationProperties.Name="Tradutor" />
+                    <Button Margin="6,0,0,0"
+                            Style="{StaticResource CircleButton}"
+                            Content="&#xE713;"
+                            Command="{Binding OpenConfigCommand}"
+                            AutomationProperties.Name="Configurações" />
+                </StackPanel>
             </Grid>
 
             <!-- Enquanto está Collapsed, o WPF não cria o painel. Ele nasce na primeira abertura. -->
@@ -131,6 +146,25 @@
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
             </ContentControl>
+
+            <!--
+                Também só nasce na primeira abertura. O StackPanel deixa o tradutor ter a altura do
+                texto, sem o limite do tamanho atual da ilha, que depois cresce até ele.
+            -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
+                <ContentControl x:Name="TranslatorPanel"
+                                Focusable="False"
+                                Opacity="0"
+                                Visibility="Collapsed"
+                                SizeChanged="OnTranslatorSizeChanged"
+                                Content="{Binding Translator}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate>
+                            <translator:TranslatorView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </StackPanel>
 
             <!-- Os olhos ficam na parte de cima mesmo com um painel aberto. -->
             <Grid>
@@ -175,6 +209,11 @@
                                             <Setter Property="IsEngaged" Value="True" />
                                             <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
                                             <Setter Property="LooksDown" Value="{Binding Chat.IsWriting}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Translator}">
+                                            <Setter Property="IsEngaged" Value="True" />
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
+                                            <Setter Property="LooksDown" Value="{Binding Translator.IsWriting}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>

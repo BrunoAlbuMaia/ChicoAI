@@ -10,12 +10,15 @@ public sealed class IslandAnimator
 {
     private const string Options = "Options";
     private const string ChatPanel = "ChatPanel";
+    private const string TranslatorPanel = "TranslatorPanel";
     private const string ConfigPanel = "ConfigPanel";
 
     private static readonly Duration ScaleDuration = TimeSpan.FromMilliseconds(200);
+    private static readonly Duration OpenPanelDuration = TimeSpan.FromMilliseconds(360);
+    private static readonly Duration FitDuration = TimeSpan.FromMilliseconds(150);
 
     // O conteúdo de cada modo, pelo nome na ChicoWindow. Só um aparece por vez.
-    private static readonly string[] Contents = [Options, ChatPanel, ConfigPanel];
+    private static readonly string[] Contents = [Options, ChatPanel, TranslatorPanel, ConfigPanel];
 
     private static readonly TimeSpan FadeOutDuration = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(160);
@@ -25,23 +28,29 @@ public sealed class IslandAnimator
     private static readonly TimeSpan PanelFadeInDelay = TimeSpan.FromMilliseconds(240);
 
     private readonly FrameworkElement _owner;
+    private readonly FrameworkElement _island;
     private readonly ScaleTransform _scale;
     private readonly Storyboard _expand;
     private readonly Storyboard _collapse;
     private readonly Storyboard _widen;
     private readonly Storyboard _openChat;
+    private readonly Storyboard _openTranslator;
     private readonly Storyboard _openConfig;
     private Storyboard _current;
     private bool _hasPlayed;
+    private double _translatorHeight = IslandMetrics.TranslatorMinHeight;
 
-    public IslandAnimator(FrameworkElement owner, ScaleTransform scale, ChicoSize initialSize)
+    public IslandAnimator(
+        FrameworkElement owner, FrameworkElement island, ScaleTransform scale, ChicoSize initialSize)
     {
         _owner = owner;
+        _island = island;
         _scale = scale;
         _expand = Prepare("ExpandIsland", Options, PillFadeInDelay);
         _collapse = Prepare("CollapseIsland");
         _widen = Prepare("WidenIsland");
         _openChat = Prepare("OpenChat", ChatPanel, PanelFadeInDelay);
+        _openTranslator = Prepare("OpenTranslator", TranslatorPanel, PanelFadeInDelay);
         _openConfig = Prepare("OpenConfig", ConfigPanel, PanelFadeInDelay);
         _current = _collapse;
         scale.ScaleX = scale.ScaleY = ScaleFor(initialSize);
@@ -56,6 +65,7 @@ public sealed class IslandAnimator
         {
             WindowMode.Config => _openConfig,
             WindowMode.Chat => _openChat,
+            WindowMode.Translator => _openTranslator,
             WindowMode.Open => _expand,
             _ when state is AgentState.Listening => _widen,
             _ => _collapse
@@ -67,8 +77,29 @@ public sealed class IslandAnimator
         }
 
         _current = animation;
-        AnimateScale(mode is WindowMode.Chat or WindowMode.Config ? 1 : ScaleFor(size));
+        AnimateScale(mode is WindowMode.Chat or WindowMode.Translator or WindowMode.Config ? 1 : ScaleFor(size));
         Play(animation);
+
+        if (animation == _openTranslator)
+        {
+            AnimateHeight(OpenPanelDuration, EasingMode.EaseInOut);
+        }
+    }
+
+    /// <summary>Acompanha a altura do tradutor, que muda conforme o texto.</summary>
+    public void FitTranslator(double height)
+    {
+        if (height == _translatorHeight)
+        {
+            return;
+        }
+
+        _translatorHeight = height;
+
+        if (_current == _openTranslator)
+        {
+            AnimateHeight(FitDuration, EasingMode.EaseOut);
+        }
     }
 
     /// <summary>Acompanha o tamanho escolhido nas configurações, fora dos painéis.</summary>
@@ -87,7 +118,7 @@ public sealed class IslandAnimator
     /// <summary>Remove os avisos e para a animação em curso ao fechar a janela.</summary>
     public void Detach()
     {
-        foreach (Storyboard animation in new[] { _expand, _collapse, _widen, _openChat, _openConfig })
+        foreach (Storyboard animation in new[] { _expand, _collapse, _widen, _openChat, _openTranslator, _openConfig })
         {
             animation.Completed -= OnStoryboardCompleted;
         }
@@ -148,6 +179,18 @@ public sealed class IslandAnimator
     }
 
     private void OnStoryboardCompleted(object? sender, EventArgs e) => Completed?.Invoke(this, EventArgs.Empty);
+
+    private void AnimateHeight(Duration duration, EasingMode easing)
+    {
+        var animation = new DoubleAnimation
+        {
+            To = _translatorHeight,
+            Duration = SystemParameters.ClientAreaAnimation ? duration : TimeSpan.Zero,
+            EasingFunction = new CubicEase { EasingMode = easing }
+        };
+
+        _island.BeginAnimation(FrameworkElement.HeightProperty, animation);
+    }
 
     private void AnimateScale(double scale)
     {

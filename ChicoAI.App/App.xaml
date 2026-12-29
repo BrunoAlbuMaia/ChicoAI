@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="Themes/Fields.xaml" />
                 <ResourceDictionary Source="Themes/Config.xaml" />
                 <ResourceDictionary Source="Themes/Chat.xaml" />
+                <ResourceDictionary Source="Themes/Translator.xaml" />
                 <ResourceDictionary Source="Themes/Animations.xaml" />
                 <ResourceDictionary Source="Themes/Menus.xaml" />
             </ResourceDictionary.MergedDictionaries>
