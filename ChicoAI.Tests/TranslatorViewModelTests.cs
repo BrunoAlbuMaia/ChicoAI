@@ -82,7 +82,7 @@ public sealed class TranslatorViewModelTests
     {
         _translator.Draft = "Olá";
         Task failing = _translator.TranslateCommand.ExecuteAsync(null);
-        _service.Requests[0].Reply.SetException(new TranslationException(isOffline) { IsTokenRejected = isTokenRejected });
+        _service.Requests[0].Reply.SetException(new ChicoApiException(isOffline) { IsTokenRejected = isTokenRejected });
         await failing;
 
         Assert.Contains(expected, _translator.Error);

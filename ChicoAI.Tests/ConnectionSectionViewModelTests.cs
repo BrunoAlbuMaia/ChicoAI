@@ -116,7 +116,7 @@ public sealed class ConnectionSectionViewModelTests
     public async Task Test_ShowsWhyItFailed(bool isOffline, bool isTokenRejected, string expected)
     {
         Task test = _section.TestCommand.ExecuteAsync(null);
-        _service.Requests[0].Reply.SetException(new TranslationException(isOffline) { IsTokenRejected = isTokenRejected });
+        _service.Requests[0].Reply.SetException(new ChicoApiException(isOffline) { IsTokenRejected = isTokenRejected });
         await test;
 
         Assert.Equal(expected, _section.Status);

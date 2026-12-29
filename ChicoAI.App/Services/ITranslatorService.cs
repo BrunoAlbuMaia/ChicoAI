@@ -6,7 +6,7 @@ namespace ChicoAI.App.Services;
 public interface ITranslatorService
 {
     /// <summary>Traduz o texto, que está em <paramref name="source"/>, para o outro idioma.</summary>
-    /// <exception cref="TranslationException">Não foi possível traduzir.</exception>
+    /// <exception cref="ChicoApiException">Não foi possível traduzir.</exception>
     /// <exception cref="OperationCanceledException">Quem pediu cancelou.</exception>
     Task<Translation> TranslateAsync(string text, Language source, CancellationToken cancellationToken);
 }
