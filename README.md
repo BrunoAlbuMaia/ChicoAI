@@ -18,6 +18,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 - Segue o mouse com os olhos, pisca e dorme quando fica sem uso.
 - Cresce ao ser clicado e mostra o chat, o microfone, o tradutor e as configurações.
 - Traduz textos entre português e inglês, com a ChicoAPI ligada.
+- Lembra você do que marcar, na hora certa, com som e sem tirar o teclado do que você está fazendo.
 - Deixa escolher o endereço e o token da ChicoAPI.
 - Traduz com IA, se você informar a sua chave da OpenAI.
 - Mostra quanto a IA gastou no mês e deixa mudar o limite.
@@ -48,6 +49,9 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Abrir as configurações | Clique na engrenagem |
 | Abrir o chat | Clique no balão, ou `Ctrl+Espaço` com o Chico em foco |
 | Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
+| Criar, ver ou apagar lembretes | `Alt+L` em qualquer programa |
+| Responder a um lembrete | Clique em **Concluir** ou **Adiar 10 min**. Sem resposta, os olhos ficam vermelhos: clique neles para reabrir |
+| Desligar o som dos lembretes | Configurações, **Áudio** |
 | Enviar no chat ou quebrar a linha | `Enter` ou `Shift+Enter` |
 | Inverter os idiomas | Clique nas setas entre eles |
 | Usar a ChicoAPI de um servidor | Configurações, **Conexão**: informe a URL base, com `https://`, e o token |
@@ -64,7 +68,9 @@ O que você escreve no tradutor vai só para a ChicoAPI e não é gravado pelo C
 
 Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois, só quanto cada uso gastou e o limite que você escolheu. Sem a chave, nada vai para a OpenAI.
 
-As configurações ficam só no seu computador, em `%LocalAppData%\ChicoAI`, e o token e a chave ficam criptografados pelo Windows.
+As configurações e os lembretes ficam só no seu computador, em `%LocalAppData%\ChicoAI`. O token e a chave ficam criptografados pelo Windows; o texto dos lembretes, não.
+
+Os lembretes só avisam com o computador ligado e o Chico aberto. Os que vencerem antes disso avisam quando ele abrir.
 
 ## Para quem programa
 

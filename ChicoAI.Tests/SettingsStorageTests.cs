@@ -71,6 +71,7 @@ public sealed class SettingsStorageTests : IDisposable
             TopOffset = 24,
             CanDrag = false,
             AlwaysOnTop = false,
+            ReminderSound = false,
             ApiAddress = "https://api.exemplo.com",
             ApiToken = "token-de-teste",
             AiKey = "chave-de-teste",

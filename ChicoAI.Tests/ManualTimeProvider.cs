@@ -4,7 +4,15 @@ namespace ChicoAI.Tests;
 internal sealed class ManualTimeProvider : TimeProvider
 {
     private readonly List<ManualTimer> _timers = [];
+    private static readonly DateTimeOffset Start = new(2026, 12, 29, 15, 0, 0, TimeSpan.FromHours(-3));
+
     private TimeSpan _now;
+
+    // Fixo, para o resultado não depender do computador.
+    public override TimeZoneInfo LocalTimeZone { get; } =
+        TimeZoneInfo.CreateCustomTimeZone("Teste", Start.Offset, "Teste", "Teste");
+
+    public override DateTimeOffset GetUtcNow() => (Start + _now).ToUniversalTime();
 
     public void Advance(TimeSpan time)
     {
@@ -14,6 +22,13 @@ internal sealed class ManualTimeProvider : TimeProvider
         {
             timer.FireIfDue();
         }
+    }
+
+    /// <summary>A hora passa com o computador suspenso: os timers não contam esse tempo.</summary>
+    public void AdvanceAsleep(TimeSpan time)
+    {
+        _now += time;
+        _timers.ForEach(timer => timer.Delay(time));
     }
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -33,6 +48,8 @@ internal sealed class ManualTimeProvider : TimeProvider
             _due = dueTime == Timeout.InfiniteTimeSpan ? null : clock._now + dueTime;
             return true;
         }
+
+        public void Delay(TimeSpan time) => _due += time;
 
         public void FireIfDue()
         {

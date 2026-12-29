@@ -3,7 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel>
-        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Microfone" Content="Em breve" />
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Som dos lembretes">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ReminderSound}" AutomationProperties.Name="Som dos lembretes" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Microfone" Content="Em breve" />
         <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Som do PC" Content="Em breve" />
     </StackPanel>
 </UserControl>

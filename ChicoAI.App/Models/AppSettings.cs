@@ -35,6 +35,9 @@ public sealed partial record AppSettings
     [JsonPropertyName("SempreNoTopo")]
     public bool AlwaysOnTop { get; init; } = true;
 
+    [JsonPropertyName("SomDosLembretes")]
+    public bool ReminderSound { get; init; } = true;
+
     /// <summary>A URL base da ChicoAPI, sem a rota.</summary>
     [JsonPropertyName("EnderecoDaApi")]
     public string ApiAddress { get; init; } = DefaultApiAddress;

@@ -13,8 +13,10 @@ internal sealed class GlobalHotkey : IDisposable
     private const int HotkeyMessage = 0x0312;
     private const uint NoRepeat = 0x4000;
 
-    // Basta ser único dentro da janela, que só tem este atalho.
-    private const int Id = 1;
+    // O Windows separa os atalhos da janela por um número, e cada um precisa do seu.
+    private static int _lastId;
+
+    private readonly int _id = Interlocked.Increment(ref _lastId);
 
     private readonly HwndSource _source;
     private readonly Action _pressed;
@@ -28,7 +30,7 @@ internal sealed class GlobalHotkey : IDisposable
 
         // Os valores de ModifierKeys são os mesmos do Windows.
         uint virtualKey = (uint)KeyInterop.VirtualKeyFromKey(key);
-        IsRegistered = RegisterHotKey(_source.Handle, Id, (uint)modifiers | NoRepeat, virtualKey);
+        IsRegistered = RegisterHotKey(_source.Handle, _id, (uint)modifiers | NoRepeat, virtualKey);
     }
 
     /// <summary>Falso se outro programa chegou primeiro.</summary>
@@ -40,13 +42,13 @@ internal sealed class GlobalHotkey : IDisposable
 
         if (IsRegistered)
         {
-            UnregisterHotKey(_source.Handle, Id);
+            UnregisterHotKey(_source.Handle, _id);
         }
     }
 
     private nint OnMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
-        if (message == HotkeyMessage && wParam == Id)
+        if (message == HotkeyMessage && wParam == _id)
         {
             handled = true;
             _pressed();

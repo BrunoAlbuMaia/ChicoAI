@@ -5,6 +5,7 @@
         xmlns:config="clr-namespace:ChicoAI.App.Views.Config"
         xmlns:controls="clr-namespace:ChicoAI.App.Views.Controls"
         xmlns:models="clr-namespace:ChicoAI.App.Models"
+        xmlns:reminders="clr-namespace:ChicoAI.App.Views.Reminders"
         xmlns:translator="clr-namespace:ChicoAI.App.Views.Translator"
         xmlns:views="clr-namespace:ChicoAI.App.Views"
         Title="Chico"
@@ -12,7 +13,7 @@
         ResizeMode="NoResize"
         AllowsTransparency="True"
         Background="Transparent"
-        Topmost="{Binding Settings.AlwaysOnTop, Mode=OneWay}"
+        Topmost="{Binding StaysOnTop, Mode=OneWay}"
         ShowActivated="False"
         ShowInTaskbar="False"
         UseLayoutRounding="True"
@@ -21,8 +22,9 @@
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding CollapseCommand}" />
         <KeyBinding Key="Space" Modifiers="Control" Command="{Binding OpenChatCommand}" />
-        <!-- Só vale se outro programa já tiver tomado o Alt+T. Senão, quem recebe a tecla é o GlobalHotkey. -->
+        <!-- Só valem se outro programa já tiver tomado estes atalhos. Senão, quem recebe a tecla é o GlobalHotkey. -->
         <KeyBinding Key="T" Modifiers="Alt" Command="{Binding ToggleTranslatorCommand}" />
+        <KeyBinding Key="L" Modifiers="Alt" Command="{Binding ToggleReminderCommand}" />
     </Window.InputBindings>
 
     <Window.ContextMenu>
@@ -62,13 +64,7 @@
                                 <Setter Property="IsTabStop" Value="True" />
                             </DataTrigger>
                             <!-- Em um painel, o fundo não é um botão. -->
-                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
-                                <Setter Property="IsEnabled" Value="False" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Translator}">
-                                <Setter Property="IsEnabled" Value="False" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
+                            <DataTrigger Binding="{Binding IsPanelOpen}" Value="True">
                                 <Setter Property="IsEnabled" Value="False" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -90,13 +86,7 @@
                                     </MultiDataTrigger.Conditions>
                                     <Setter Property="Stroke" Value="{StaticResource ButtonPressedBrush}" />
                                 </MultiDataTrigger>
-                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Chat}">
-                                    <Setter Property="Stroke" Value="{x:Null}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Translator}">
-                                    <Setter Property="Stroke" Value="{x:Null}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Config}">
+                                <DataTrigger Binding="{Binding IsPanelOpen}" Value="True">
                                     <Setter Property="Stroke" Value="{x:Null}" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -148,19 +138,46 @@
             </ContentControl>
 
             <!--
-                Também só nasce na primeira abertura. O StackPanel deixa o tradutor ter a altura do
-                texto, sem o limite do tamanho atual da ilha, que depois cresce até ele.
+                Também só nascem na primeira abertura. O StackPanel deixa cada um ter a altura do
+                conteúdo, sem o limite do tamanho atual da ilha, que depois cresce até ele.
             -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
                 <ContentControl x:Name="TranslatorPanel"
                                 Focusable="False"
                                 Opacity="0"
                                 Visibility="Collapsed"
-                                SizeChanged="OnTranslatorSizeChanged"
+                                SizeChanged="OnFittedPanelSizeChanged"
+                                Tag="{x:Static models:WindowMode.Translator}"
                                 Content="{Binding Translator}">
                     <ContentControl.ContentTemplate>
                         <DataTemplate>
                             <translator:TranslatorView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+                <ContentControl x:Name="ReminderPanel"
+                                Focusable="False"
+                                Opacity="0"
+                                Visibility="Collapsed"
+                                SizeChanged="OnFittedPanelSizeChanged"
+                                Tag="{x:Static models:WindowMode.Reminder}"
+                                Content="{Binding NewReminder}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate>
+                            <reminders:ReminderView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+                <ContentControl x:Name="AlertPanel"
+                                Focusable="False"
+                                Opacity="0"
+                                Visibility="Collapsed"
+                                SizeChanged="OnFittedPanelSizeChanged"
+                                Tag="{x:Static models:WindowMode.Alert}"
+                                Content="{Binding Alerts}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate>
+                            <reminders:AlertView />
                         </DataTemplate>
                     </ContentControl.ContentTemplate>
                 </ContentControl>
@@ -214,6 +231,14 @@
                                             <Setter Property="IsEngaged" Value="True" />
                                             <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
                                             <Setter Property="LooksDown" Value="{Binding Translator.IsWriting}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Reminder}">
+                                            <Setter Property="IsEngaged" Value="True" />
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
+                                            <Setter Property="LooksDown" Value="{Binding NewReminder.IsWriting}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Mode}" Value="{x:Static models:WindowMode.Alert}">
+                                            <Setter Property="EyeSize" Value="{x:Static views:IslandMetrics.ChatEyeSize}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
