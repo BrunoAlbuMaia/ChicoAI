@@ -4,7 +4,15 @@ namespace ChicoAI.Tests;
 internal sealed class ManualTimeProvider : TimeProvider
 {
     private readonly List<ManualTimer> _timers = [];
+    private static readonly DateTimeOffset Start = new(2026, 12, 29, 15, 0, 0, TimeSpan.FromHours(-3));
+
     private TimeSpan _now;
+
+    // Fixo, para o resultado não depender do computador.
+    public override TimeZoneInfo LocalTimeZone { get; } =
+        TimeZoneInfo.CreateCustomTimeZone("Teste", Start.Offset, "Teste", "Teste");
+
+    public override DateTimeOffset GetUtcNow() => (Start + _now).ToUniversalTime();
 
     public void Advance(TimeSpan time)
     {

@@ -8,6 +8,10 @@ using ChicoAI.App.ViewModels;
 using ChicoAI.App.ViewModels.Config;
 using ChicoAI.App.Views;
 using Microsoft.Extensions.DependencyInjection;
+#if DEBUG
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.Input;
+#endif
 
 namespace ChicoAI.App;
 
@@ -41,6 +45,10 @@ public partial class App : Application
         MainWindow = _services.GetRequiredService<ChicoWindow>();
         MainWindow.Show();
 
+#if DEBUG
+        AddTestAlertShortcut(MainWindow, _services.GetRequiredService<IReminderService>());
+#endif
+
         // Pedir o ícone já o cria e o mostra. O contêiner o remove ao fechar.
         _services.GetRequiredService<TrayIcon>();
 
@@ -54,6 +62,16 @@ public partial class App : Application
         _services?.Dispose();
         base.OnExit(e);
     }
+
+#if DEBUG
+    /// <summary>Ctrl+Shift+L simula um alerta. A espera dá tempo de ir para outro programa.</summary>
+    private static void AddTestAlertShortcut(Window window, IReminderService reminders)
+    {
+        TimeSpan delay = TimeSpan.FromSeconds(3);
+        var simulate = new RelayCommand(() => reminders.Add("Lembrete de teste", DateTimeOffset.Now + delay));
+        window.InputBindings.Add(new KeyBinding(simulate, Key.L, ModifierKeys.Control | ModifierKeys.Shift));
+    }
+#endif
 
     private static ServiceProvider RegisterServices()
     {
@@ -84,10 +102,13 @@ public partial class App : Application
             new ChicoApiClient(new SocketsHttpHandler(), provider.GetRequiredService<ISettingsManager>()));
         services.AddSingleton<ITranslatorService, TranslatorApiService>();
         services.AddSingleton<IAiSpendingService, AiSpendingApiService>();
+        services.AddSingleton<IReminderService, ReminderService>();
 
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();
         services.AddSingleton<TranslatorViewModel>();
+        services.AddSingleton<ReminderViewModel>();
+        services.AddSingleton<AlertViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();

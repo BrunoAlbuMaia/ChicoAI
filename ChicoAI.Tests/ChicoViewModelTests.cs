@@ -250,6 +250,7 @@ public sealed class ChicoViewModelTests
         TimeProvider time = timeProvider ?? new ManualTimeProvider();
         var settingsManager = new SettingsManager(new FakeStorage());
         var inactivityTimer = new FakeInactivityTimer();
+        var reminders = new FakeReminderService();
         var config = new ConfigViewModel(
             [new ChicoSectionViewModel(settingsManager), new AudioSectionViewModel()],
             settingsManager);
@@ -259,6 +260,8 @@ public sealed class ChicoViewModelTests
             config,
             new ChatViewModel(chatService ?? new ControlledChatService()),
             new TranslatorViewModel(translatorService ?? new ControlledTranslatorService(), new FakeClipboard(), time),
+            new ReminderViewModel(reminders, time),
+            new AlertViewModel(reminders, time),
             time);
 
         return (chico, inactivityTimer, settingsManager);

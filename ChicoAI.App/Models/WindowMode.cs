@@ -15,6 +15,12 @@ public enum WindowMode
     /// <summary>O painel pequeno do tradutor.</summary>
     Translator,
 
+    /// <summary>O painel pequeno de criar um lembrete.</summary>
+    Reminder,
+
+    /// <summary>O painel pequeno que avisa a hora de um lembrete.</summary>
+    Alert,
+
     /// <summary>O painel grande de configurações.</summary>
     Config
 }

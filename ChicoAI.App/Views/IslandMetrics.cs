@@ -30,6 +30,11 @@ public static class IslandMetrics
     public const double TranslatorMinHeight = 296;
     public const double TranslatorMaxHeight = ChatHeight;
 
+    // Também acompanham o conteúdo. Estas alturas só valem até o painel ser medido pela primeira vez.
+    public const double ReminderWidth = ChatWidth;
+    public const double ReminderMinHeight = 260;
+    public const double AlertMinHeight = 187;
+
     public const double SmallScale = 0.85;
     public const double MaxScale = 1.25;
 

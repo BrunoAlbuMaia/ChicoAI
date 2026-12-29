@@ -17,18 +17,29 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     private readonly TimeProvider _time;
     private int _smiles;
 
+    // A hora de um lembrete chegou com um painel aberto, e a pessoa ainda não viu o alerta.
+    private bool _hasUnseenAlert;
+
     public ChicoViewModel(
         IInactivityTimer inactivityTimer,
         ISettingsManager settingsManager,
         ConfigViewModel config,
         ChatViewModel chat,
         TranslatorViewModel translator,
+        ReminderViewModel newReminder,
+        AlertViewModel alerts,
         TimeProvider time)
     {
         Config = config;
         Chat = chat;
         Translator = translator;
         Translator.Copied += OnTranslationCopied;
+        NewReminder = newReminder;
+        NewReminder.Created += OnReminderCreated;
+        Alerts = alerts;
+        Alerts.PropertyChanged += OnAlertsChanged;
+        Alerts.Arrived += OnAlertArrived;
+        Alerts.Unanswered += OnAlertUnanswered;
         _time = time;
         Chat.PropertyChanged += OnChatChanged;
         _settingsManager = settingsManager;
@@ -47,6 +58,12 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     /// <summary>O conteúdo do painel do tradutor.</summary>
     public TranslatorViewModel Translator { get; }
 
+    /// <summary>O conteúdo do painel de criar um lembrete.</summary>
+    public ReminderViewModel NewReminder { get; }
+
+    /// <summary>O conteúdo do alerta de um lembrete.</summary>
+    public AlertViewModel Alerts { get; }
+
     /// <summary>As escolhas em uso, para a tela do Chico segui-las.</summary>
     public AppSettings Settings => _settingsManager.Current;
 
@@ -54,7 +71,14 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     public partial AgentState State { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPanelOpen), nameof(StaysOnTop))]
     public partial WindowMode Mode { get; private set; }
+
+    /// <summary>Verdadeiro quando o Chico é um painel, e não a pílula.</summary>
+    public bool IsPanelOpen => Mode is not (WindowMode.Pill or WindowMode.Open);
+
+    /// <summary>Um alerta fica na frente mesmo se a pessoa não quiser o Chico sempre lá.</summary>
+    public bool StaysOnTop => Settings.AlwaysOnTop || Mode is WindowMode.Alert;
 
     /// <summary>Falso quando o Chico está escondido, só com o ícone perto do relógio.</summary>
     [ObservableProperty]
@@ -68,6 +92,10 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         Chat.PropertyChanged -= OnChatChanged;
         Translator.Copied -= OnTranslationCopied;
+        NewReminder.Created -= OnReminderCreated;
+        Alerts.PropertyChanged -= OnAlertsChanged;
+        Alerts.Arrived -= OnAlertArrived;
+        Alerts.Unanswered -= OnAlertUnanswered;
         _inactivityTimer.Elapsed -= OnInactivityElapsed;
         _settingsManager.Changed -= OnSettingsChanged;
     }
@@ -79,11 +107,28 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         UpdateInactivityTimer();
     }
 
-    /// <summary>Estica a pílula. Já aberto, não faz nada: quem recolhe são os olhos.</summary>
+    partial void OnModeChanged(WindowMode value)
+    {
+        // O tempo de resposta só corre com o alerta na tela.
+        if (value is WindowMode.Alert)
+        {
+            Alerts.WaitForAnswerCommand.Execute(null);
+        }
+        else
+        {
+            Alerts.WaitForAnswerCommand.Cancel();
+        }
+    }
+
+    /// <summary>Estica a pílula ou, com um lembrete sem resposta, reabre o alerta. Já aberto, não faz nada.</summary>
     [RelayCommand]
     private void Expand()
     {
-        if (Mode is WindowMode.Pill)
+        if (Mode is WindowMode.Pill && Alerts.Current is not null)
+        {
+            OpenAlert();
+        }
+        else if (Mode is WindowMode.Pill)
         {
             Mode = WindowMode.Open;
         }
@@ -128,6 +173,21 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>O que o atalho faz: abre a criação de lembrete ou, já aberta, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void ToggleReminder()
+    {
+        if (Mode is WindowMode.Reminder)
+        {
+            Collapse();
+            return;
+        }
+
+        IsVisible = true;
+        Mode = WindowMode.Reminder;
+        RegisterInteraction();
+    }
+
     [RelayCommand]
     private void OpenConfig()
     {
@@ -141,6 +201,13 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void Collapse()
     {
+        // O alerta esperava este painel fechar.
+        if (_hasUnseenAlert)
+        {
+            OpenAlert();
+            return;
+        }
+
         Mode = WindowMode.Pill;
         RegisterInteraction();
     }
@@ -160,9 +227,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         if (IsVisible)
         {
-            // Recolhe antes, para voltar como pílula.
-            Mode = WindowMode.Pill;
-            IsVisible = false;
+            // Recolhe antes, para voltar como pílula. Um alerta que a pessoa ainda não viu aparece primeiro.
+            Collapse();
+            IsVisible = Mode is WindowMode.Alert;
             UpdateInactivityTimer();
         }
         else
@@ -195,22 +262,89 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName is nameof(ChatViewModel.IsThinking))
         {
-            SetState(StateFromChat());
+            SetState(RestingState());
         }
     }
 
-    private AgentState StateFromChat() => Chat.IsThinking ? AgentState.Thinking : AgentState.Idle;
+    /// <summary>Como os olhos ficam quando nada passageiro acontece. O lembrete sem resposta vem primeiro.</summary>
+    private AgentState RestingState()
+    {
+        if (Alerts.Current is not null)
+        {
+            return AgentState.Alert;
+        }
 
-    private async void OnTranslationCopied(object? sender, EventArgs e)
+        return Chat.IsThinking ? AgentState.Thinking : AgentState.Idle;
+    }
+
+    private void OnAlertsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not nameof(AlertViewModel.Current))
+        {
+            return;
+        }
+
+        SetState(RestingState());
+
+        if (Mode is WindowMode.Alert)
+        {
+            if (Alerts.Current is null)
+            {
+                Collapse();
+            }
+            else
+            {
+                // O próximo da fila tem o próprio tempo.
+                Alerts.WaitForAnswerCommand.Execute(null);
+            }
+        }
+    }
+
+    private void OnAlertArrived(object? sender, EventArgs e)
+    {
+        if (!IsPanelOpen)
+        {
+            OpenAlert();
+        }
+        else if (Mode is not WindowMode.Alert)
+        {
+            _hasUnseenAlert = true;
+        }
+    }
+
+    private void OnAlertUnanswered(object? sender, EventArgs e) => Collapse();
+
+    private void OpenAlert()
+    {
+        _hasUnseenAlert = false;
+        IsVisible = true;
+        Mode = WindowMode.Alert;
+        SetState(AgentState.Alert);
+    }
+
+    private async void OnReminderCreated(object? sender, EventArgs e)
+    {
+        Collapse();
+
+        // Se um alerta esperava a vez, os olhos são dele.
+        if (Mode is not WindowMode.Alert)
+        {
+            await SmileAsync();
+        }
+    }
+
+    private async void OnTranslationCopied(object? sender, EventArgs e) => await SmileAsync();
+
+    private async Task SmileAsync()
     {
         int smile = ++_smiles;
         SetState(AgentState.Happy);
         await Task.Delay(SmileTime, _time);
 
-        // Copiar de novo estende o sorriso, e outro estado pode ter chegado no meio.
+        // Outro motivo para sorrir estende o sorriso, e outro estado pode ter chegado no meio.
         if (smile == _smiles && State is AgentState.Happy)
         {
-            SetState(StateFromChat());
+            SetState(RestingState());
         }
     }
 
@@ -219,6 +353,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
         OnPropertyChanged(nameof(Settings));
+        OnPropertyChanged(nameof(StaysOnTop));
         UpdateInactivityTimer();
     }
 
@@ -226,10 +361,10 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         int minutes = Settings.SleepAfterMinutes;
 
-        // Fora da pílula ou pensando, ele está em uso. Escondido ou dormindo, não há o que contar. Zero é nunca.
+        // Fora da pílula ou pensando, ele está em uso. Em alerta, espera a pessoa. Escondido ou dormindo, não há o que contar. Zero é nunca.
         bool shouldCount = IsVisible
             && Mode is WindowMode.Pill
-            && State is not (AgentState.Sleeping or AgentState.Thinking)
+            && State is not (AgentState.Sleeping or AgentState.Thinking or AgentState.Alert)
             && minutes > 0;
 
         if (!shouldCount)
