@@ -81,4 +81,20 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <!-- Quanto do limite já foi. O WPF ajusta a largura do PART_Indicator pelo valor. -->
+    <Style x:Key="SpendingBar" TargetType="ProgressBar">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{StaticResource ButtonPressedBrush}" CornerRadius="4" />
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{StaticResource PrimaryTextBrush}" CornerRadius="4" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

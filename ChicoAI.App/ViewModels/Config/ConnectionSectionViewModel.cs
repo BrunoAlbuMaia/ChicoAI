@@ -137,7 +137,7 @@ public sealed partial class ConnectionSectionViewModel(
             };
             Finish(result, cancellationToken);
         }
-        catch (TranslationException error)
+        catch (ChicoApiException error)
         {
             string result = error switch
             {

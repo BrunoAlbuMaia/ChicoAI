@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using ChicoAI.App.Models;
 using ChicoAI.App.Services;
@@ -19,8 +18,8 @@ public sealed class TranslatorApiServiceTests
     [InlineData(Language.English, "en")]
     public async Task Translate_FollowsTheContract(Language source, string expectedCode)
     {
-        var handler = new FakeHandler(_ => Json(HttpStatusCode.OK, Reply));
-        using TranslatorApiService service = Create(handler);
+        var handler = new FakeHandler(_ => FakeHandler.Json(HttpStatusCode.OK, Reply));
+        TranslatorApiService service = Create(handler);
 
         Translation translation = await service.TranslateAsync("Hi!", source, CancellationToken.None);
 
@@ -34,8 +33,8 @@ public sealed class TranslatorApiServiceTests
     [Fact]
     public async Task ConnectionChange_IsUsedByTheNextRequest()
     {
-        var handler = new FakeHandler(_ => Json(HttpStatusCode.OK, Reply));
-        using TranslatorApiService service = Create(handler);
+        var handler = new FakeHandler(_ => FakeHandler.Json(HttpStatusCode.OK, Reply));
+        TranslatorApiService service = Create(handler);
 
         await service.TranslateAsync("Hi!", Language.English, CancellationToken.None);
         Assert.Null(handler.Authorization);
@@ -51,9 +50,9 @@ public sealed class TranslatorApiServiceTests
     [Fact]
     public async Task AiKey_GoesInTheHeader_WithTheChosenModel()
     {
-        var handler = new FakeHandler(_ => Json(
+        var handler = new FakeHandler(_ => FakeHandler.Json(
             HttpStatusCode.OK, """{"translation":"Olá!","source":"en","target":"pt","engine":"ai","warning":null}"""));
-        using TranslatorApiService service = Create(handler);
+        TranslatorApiService service = Create(handler);
         _settingsManager.Change(new AppSettings { AiKey = "chave", AiModel = "outro-modelo" });
 
         Translation translation = await service.TranslateAsync("Hi!", Language.English, CancellationToken.None);
@@ -69,11 +68,13 @@ public sealed class TranslatorApiServiceTests
     [InlineData("ai_no_credit", AiProblem.NoCredit)]
     [InlineData("ai_model_not_found", AiProblem.ModelNotFound)]
     [InlineData("ai_rate_limited", AiProblem.RateLimited)]
+    [InlineData("ai_limit_reached", AiProblem.LimitReached)]
+    [InlineData("ai_usage_unavailable", AiProblem.UsageUnavailable)]
     [InlineData("ai_unavailable", AiProblem.Unavailable)]
     [InlineData("um_motivo_novo", AiProblem.Unavailable)]
     public async Task AiFailure_StillTranslates_AndSaysWhy(string warning, AiProblem expected)
     {
-        using TranslatorApiService service = Create(new FakeHandler(_ => Json(
+        TranslatorApiService service = Create(new FakeHandler(_ => FakeHandler.Json(
             HttpStatusCode.OK,
             $$"""{"translation":"Olá!","source":"en","target":"pt","engine":"local","warning":"{{warning}}"}""")));
 
@@ -87,9 +88,9 @@ public sealed class TranslatorApiServiceTests
     [InlineData(HttpStatusCode.Forbidden, false)]
     public async Task OnlyUnauthorized_IsATokenProblem(HttpStatusCode status, bool expected)
     {
-        using TranslatorApiService service = Create(new FakeHandler(_ => Json(status, "{}")));
+        TranslatorApiService service = Create(new FakeHandler(_ => FakeHandler.Json(status, "{}")));
 
-        var error = await Assert.ThrowsAsync<TranslationException>(
+        var error = await Assert.ThrowsAsync<ChicoApiException>(
             () => service.TranslateAsync("Hi!", Language.English, CancellationToken.None));
 
         Assert.Equal((expected, false), (error.IsTokenRejected, error.IsOffline));
@@ -102,9 +103,9 @@ public sealed class TranslatorApiServiceTests
     [InlineData(HttpStatusCode.OK, """{"translation":"Hola","source":"en","target":"es"}""")]
     public async Task BadReply_IsAFailure_ButNotOffline(HttpStatusCode status, string body)
     {
-        using TranslatorApiService service = Create(new FakeHandler(_ => Json(status, body)));
+        TranslatorApiService service = Create(new FakeHandler(_ => FakeHandler.Json(status, body)));
 
-        var error = await Assert.ThrowsAsync<TranslationException>(
+        var error = await Assert.ThrowsAsync<ChicoApiException>(
             () => service.TranslateAsync("Hi!", Language.English, CancellationToken.None));
 
         Assert.False(error.IsOffline);
@@ -115,9 +116,9 @@ public sealed class TranslatorApiServiceTests
     [InlineData(HttpRequestError.NameResolutionError)]
     public async Task NoConnection_IsOffline(HttpRequestError reason)
     {
-        using TranslatorApiService service = Create(new FakeHandler(_ => throw new HttpRequestException(reason)));
+        TranslatorApiService service = Create(new FakeHandler(_ => throw new HttpRequestException(reason)));
 
-        var error = await Assert.ThrowsAsync<TranslationException>(
+        var error = await Assert.ThrowsAsync<ChicoApiException>(
             () => service.TranslateAsync("Hi!", Language.English, CancellationToken.None));
 
         Assert.True(error.IsOffline);
@@ -126,39 +127,16 @@ public sealed class TranslatorApiServiceTests
     [Fact]
     public async Task Timeout_IsAFailure_ButCancellingIsNot()
     {
-        using TranslatorApiService service = Create(new FakeHandler(_ => throw new TaskCanceledException()));
+        TranslatorApiService service = Create(new FakeHandler(_ => throw new TaskCanceledException()));
 
-        await Assert.ThrowsAsync<TranslationException>(
+        await Assert.ThrowsAsync<ChicoApiException>(
             () => service.TranslateAsync("Hi!", Language.English, CancellationToken.None));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => service.TranslateAsync("Hi!", Language.English, new CancellationToken(canceled: true)));
     }
 
-    private TranslatorApiService Create(HttpMessageHandler handler) => new(handler, _settingsManager);
-
-    private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
-        new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-
-    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
-    {
-        public string? Target { get; private set; }
-
-        public string? Body { get; private set; }
-
-        public string? Authorization { get; private set; }
-
-        public string? AiKey { get; private set; }
-
-        protected override async Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            Target = $"{request.Method} {request.RequestUri}";
-            Authorization = request.Headers.Authorization?.ToString();
-            AiKey = request.Headers.TryGetValues("X-AI-Key", out IEnumerable<string>? keys) ? keys.Single() : null;
-            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            return reply(request);
-        }
-    }
+    private TranslatorApiService Create(HttpMessageHandler handler) =>
+        new(new ChicoApiClient(handler, _settingsManager), _settingsManager);
 
     private sealed class FakeStorage : ISettingsStorage
     {

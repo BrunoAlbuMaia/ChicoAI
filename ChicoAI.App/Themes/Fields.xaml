@@ -96,6 +96,12 @@
         <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
     </Style>
 
+    <!-- Para um número curto, como o limite de gasto. -->
+    <Style x:Key="AmountField" TargetType="TextBox" BasedOn="{StaticResource TextField}">
+        <Setter Property="Width" Value="100" />
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+
     <!-- Igual ao TextField. A repetição é porque o PasswordBox não herda do TextBox. -->
     <Style x:Key="SecretField" TargetType="PasswordBox">
         <Setter Property="OverridesDefaultStyle" Value="True" />

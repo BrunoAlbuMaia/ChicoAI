@@ -20,6 +20,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 - Traduz textos entre português e inglês, com a ChicoAPI ligada.
 - Deixa escolher o endereço e o token da ChicoAPI.
 - Traduz com IA, se você informar a sua chave da OpenAI.
+- Mostra quanto a IA gastou no mês e deixa mudar o limite.
 - Pode ser arrastado pela tela.
 - Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
 - Fica perto do relógio, sem ocupar a barra de tarefas.
@@ -51,6 +52,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Inverter os idiomas | Clique nas setas entre eles |
 | Usar a ChicoAPI de um servidor | Configurações, **Conexão**: informe a URL base, com `https://`, e o token |
 | Traduzir com IA | Configurações, **Conexão**: informe a sua [chave da OpenAI](https://platform.openai.com/api-keys). O uso é cobrado na sua conta |
+| Ver os gastos com IA ou mudar o limite do mês | Configurações, **Gastos**. Os valores são estimados, em dólar |
 | Recolher | Aperte `Esc` ou clique nos olhos |
 | Mudar de lugar | Arraste o Chico |
 | Esconder ou mostrar | Use o ícone perto do relógio |
@@ -60,7 +62,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 
 O que você escreve no tradutor vai só para a ChicoAPI e não é gravado pelo Chico. Ela começa no seu próprio computador, e nada sai pela internet. Se você informar o endereço de um servidor em **Conexão**, o texto passa a ir para ele, sempre por HTTPS.
 
-Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois. Sem a chave, nada vai para a OpenAI.
+Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois, só quanto cada uso gastou e o limite que você escolheu. Sem a chave, nada vai para a OpenAI.
 
 As configurações ficam só no seu computador, em `%LocalAppData%\ChicoAI`, e o token e a chave ficam criptografados pelo Windows.
 
