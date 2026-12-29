@@ -27,6 +27,7 @@ public sealed class ChicoReminderTests
             new TranslatorViewModel(new ControlledTranslatorService(), new FakeClipboard(), _time),
             new ReminderViewModel(_service, _time),
             new AlertViewModel(_service, _sound, _settings, _time),
+            new FakeApps().CreateSearch(),
             _time);
     }
 

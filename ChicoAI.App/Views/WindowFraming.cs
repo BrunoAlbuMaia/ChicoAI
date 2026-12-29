@@ -57,6 +57,8 @@ internal static class WindowFraming
     {
         WindowMode.Config => new Size(IslandMetrics.PanelWidth, IslandMetrics.PanelHeight),
 
+        WindowMode.Search => new Size(IslandMetrics.SearchWindowWidth, IslandMetrics.SearchMaxHeight),
+
         // Estes são mais estreitos que a pílula aberta no maior tamanho, então só precisam de altura.
         WindowMode.Chat => new Size(IslandMetrics.SmallWidth, IslandMetrics.ChatHeight),
 

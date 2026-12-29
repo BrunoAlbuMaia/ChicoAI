@@ -1,0 +1,145 @@
+<UserControl x:Class="ChicoAI.App.Views.Search.SearchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewmodels="clr-namespace:ChicoAI.App.ViewModels"
+             xmlns:views="clr-namespace:ChicoAI.App.Views"
+             Width="{x:Static views:IslandMetrics.SearchWidth}"
+             MaxHeight="{x:Static views:IslandMetrics.SearchMaxHeight}"
+             Focusable="False"
+             Foreground="{StaticResource PrimaryTextBrush}"
+             FontFamily="Segoe UI Variable Text, Segoe UI"
+             FontSize="14">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
+
+        <DataTemplate x:Key="Tile" DataType="{x:Type viewmodels:AppTileViewModel}">
+            <Button Style="{StaticResource AppTile}"
+                    Command="{Binding DataContext.ActivateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}"
+                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ContextMenuOpening="OnTileMenuOpening"
+                    AutomationProperties.Name="{Binding Name}">
+                <Button.ContextMenu>
+                    <!-- O menu fica fora da árvore da tela, e por isso chega aos dados pelo quadro em que abriu. -->
+                    <ContextMenu>
+                        <MenuItem Header="Remover dos favoritos"
+                                  Command="{Binding PlacementTarget.Tag.RemoveCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <StackPanel>
+                    <Grid Width="48" Height="48">
+                        <Image Source="{Binding Icon, TargetNullValue={x:Null}}" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Border CornerRadius="24"
+                                Background="{StaticResource ButtonPressedBrush}"
+                                Visibility="{Binding IsAdd, Converter={StaticResource VisibleWhenTrue}}">
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="18"
+                                       Text="&#xE710;" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Margin="0,8,0,0"
+                               FontSize="12"
+                               Text="{Binding Name}"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- A margem de cima inclui o lugar dos olhos, que são os da ChicoWindow. -->
+    <DockPanel Margin="16,60,16,16">
+        <Border DockPanel.Dock="Top"
+                Height="52"
+                Padding="16,0"
+                CornerRadius="26"
+                Background="{StaticResource ConfigBackgroundBrush}">
+            <DockPanel>
+                <TextBlock Margin="0,0,8,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           FontSize="16"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Text="&#xE721;" />
+                <TextBox x:Name="Field"
+                         Style="{StaticResource ChatField}"
+                         AcceptsReturn="False"
+                         TextWrapping="NoWrap"
+                         MaxLength="100"
+                         Tag="{Binding Hint}"
+                         Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{Binding Hint}">
+                    <!-- No próprio campo, para valerem antes de as setas moverem o cursor. -->
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Left" Command="{Binding MoveCommand}" CommandParameter="{x:Static viewmodels:SearchViewModel.Left}" />
+                        <KeyBinding Key="Right" Command="{Binding MoveCommand}" CommandParameter="{x:Static viewmodels:SearchViewModel.Right}" />
+                        <KeyBinding Key="Up" Command="{Binding MoveCommand}" CommandParameter="{x:Static viewmodels:SearchViewModel.Up}" />
+                        <KeyBinding Key="Down" Command="{Binding MoveCommand}" CommandParameter="{x:Static viewmodels:SearchViewModel.Down}" />
+                        <KeyBinding Key="Return" Command="{Binding ActivateSelectedCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+            </DockPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,16,0,0"
+                   HorizontalAlignment="Center"
+                   Foreground="{StaticResource SecondaryTextBrush}"
+                   Text="{Binding Message}"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <Button DockPanel.Dock="Top"
+                Margin="0,16,0,0"
+                Style="{StaticResource PrimaryButton}"
+                Content="Adicionar app"
+                Command="{Binding StartAddingCommand}"
+                Visibility="{Binding ShowsAddButton, Converter={StaticResource VisibleWhenTrue}}" />
+
+        <TextBlock DockPanel.Dock="Bottom"
+                   Margin="0,16,0,0"
+                   HorizontalAlignment="Center"
+                   FontSize="12"
+                   Foreground="{StaticResource SecondaryTextBrush}"
+                   Text="{Binding Footer}" />
+
+        <Button DockPanel.Dock="Bottom"
+                Margin="0,16,0,0"
+                Style="{StaticResource WideButton}"
+                Content="Escolher arquivo"
+                Command="{Binding PickFileCommand}"
+                Visibility="{Binding IsAdding, Converter={StaticResource VisibleWhenTrue}}" />
+
+        <!-- Uma lista de linhas, e não de quadros: assim só as linhas à vista são criadas, e só os ícones delas são lidos. -->
+        <ItemsControl x:Name="AppGrid"
+                      Margin="0,16,0,0"
+                      Style="{StaticResource AppGrid}"
+                      ItemsSource="{Binding Rows}"
+                      AutomationProperties.Name="Apps">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ItemsControl Focusable="False" ItemsSource="{Binding}" ItemTemplate="{StaticResource Tile}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{x:Static viewmodels:SearchViewModel.Columns}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </DockPanel>
+</UserControl>

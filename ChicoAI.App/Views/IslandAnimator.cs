@@ -13,6 +13,7 @@ public sealed class IslandAnimator
     private const string TranslatorPanel = "TranslatorPanel";
     private const string ReminderPanel = "ReminderPanel";
     private const string AlertPanel = "AlertPanel";
+    private const string SearchPanel = "SearchPanel";
     private const string ConfigPanel = "ConfigPanel";
 
     private static readonly Duration ScaleDuration = TimeSpan.FromMilliseconds(200);
@@ -20,7 +21,7 @@ public sealed class IslandAnimator
     private static readonly Duration FitDuration = TimeSpan.FromMilliseconds(150);
 
     // O conteúdo de cada modo, pelo nome na ChicoWindow. Só um aparece por vez.
-    private static readonly string[] Contents = [Options, ChatPanel, TranslatorPanel, ReminderPanel, AlertPanel, ConfigPanel];
+    private static readonly string[] Contents = [Options, ChatPanel, TranslatorPanel, ReminderPanel, AlertPanel, SearchPanel, ConfigPanel];
 
     private static readonly TimeSpan FadeOutDuration = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan FadeInDuration = TimeSpan.FromMilliseconds(160);
@@ -39,6 +40,7 @@ public sealed class IslandAnimator
     private readonly Storyboard _openTranslator;
     private readonly Storyboard _openReminder;
     private readonly Storyboard _openAlert;
+    private readonly Storyboard _openSearch;
     private readonly Storyboard _openConfig;
     private Storyboard _current;
     private bool _hasPlayed;
@@ -49,7 +51,8 @@ public sealed class IslandAnimator
     {
         [WindowMode.Translator] = IslandMetrics.TranslatorMinHeight,
         [WindowMode.Reminder] = IslandMetrics.ReminderMinHeight,
-        [WindowMode.Alert] = IslandMetrics.AlertMinHeight
+        [WindowMode.Alert] = IslandMetrics.AlertMinHeight,
+        [WindowMode.Search] = IslandMetrics.SearchMinHeight
     };
 
     public IslandAnimator(
@@ -65,6 +68,7 @@ public sealed class IslandAnimator
         _openTranslator = Prepare("OpenFittedPanel", TranslatorPanel, PanelFadeInDelay);
         _openReminder = Prepare("OpenFittedPanel", ReminderPanel, PanelFadeInDelay);
         _openAlert = Prepare("OpenFittedPanel", AlertPanel, PanelFadeInDelay);
+        _openSearch = Prepare("OpenSearch", SearchPanel, PanelFadeInDelay);
         _openConfig = Prepare("OpenConfig", ConfigPanel, PanelFadeInDelay);
         _current = _collapse;
         scale.ScaleX = scale.ScaleY = ScaleFor(initialSize);
@@ -83,6 +87,7 @@ public sealed class IslandAnimator
             WindowMode.Translator => _openTranslator,
             WindowMode.Reminder => _openReminder,
             WindowMode.Alert => _openAlert,
+            WindowMode.Search => _openSearch,
             WindowMode.Open => _expand,
             _ when state is AgentState.Listening => _widen,
             _ => _collapse
@@ -137,7 +142,7 @@ public sealed class IslandAnimator
     {
         foreach (Storyboard animation in new[]
         {
-            _expand, _collapse, _widen, _openChat, _openTranslator, _openReminder, _openAlert, _openConfig
+            _expand, _collapse, _widen, _openChat, _openTranslator, _openReminder, _openAlert, _openSearch, _openConfig
         })
         {
             animation.Completed -= OnStoryboardCompleted;

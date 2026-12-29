@@ -242,10 +242,72 @@ public sealed class ChicoViewModelTests
         Assert.Equal(WindowMode.Config, chico.Mode);
     }
 
+    [Fact]
+    public async Task Search_ClosesWhenAnAppOpens_OrWithAClickOutside()
+    {
+        var apps = new FakeApps { Saved = [FakeApps.App("Word")] };
+        var (chico, _, _) = Create(apps: apps);
+        chico.ToggleVisibilityCommand.Execute(null);
+
+        chico.ToggleSearchCommand.Execute(null);
+        Assert.True(chico.IsVisible);
+        Assert.Equal(WindowMode.Search, chico.Mode);
+
+        await chico.Search.ActivateSelectedCommand.ExecuteAsync(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+
+        chico.ToggleSearchCommand.Execute(null);
+        chico.ClickOutsideCommand.Execute(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+
+        chico.ToggleSearchCommand.Execute(null);
+        chico.ToggleSearchCommand.Execute(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+    }
+
+    [Fact]
+    public void GoBack_LeavesAddingFirst_ThenCloses()
+    {
+        var (chico, _, _) = Create();
+        chico.ToggleSearchCommand.Execute(null);
+        // Sem contexto, o teste não espera a lista de apps, que aqui nunca chega.
+        SynchronizationContext.SetSynchronizationContext(null);
+        chico.Search.StartAddingCommand.Execute(null);
+
+        chico.GoBackCommand.Execute(null);
+        Assert.Equal(WindowMode.Search, chico.Mode);
+        Assert.False(chico.Search.IsAdding);
+
+        chico.GoBackCommand.Execute(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+    }
+
+    [Fact]
+    public void Search_StaysOpenWhilePickingAFile_AndStartsCleanNextTime()
+    {
+        var apps = new FakeApps { Saved = [FakeApps.App("Word")] };
+        var (chico, _, _) = Create(apps: apps);
+        chico.ToggleSearchCommand.Execute(null);
+        apps.Pick = () =>
+        {
+            chico.ClickOutsideCommand.Execute(null);
+            return null;
+        };
+
+        chico.Search.PickFileCommand.Execute(null);
+        Assert.Equal(WindowMode.Search, chico.Mode);
+
+        chico.Search.Query = "wo";
+        chico.CollapseCommand.Execute(null);
+        chico.ToggleSearchCommand.Execute(null);
+        Assert.Empty(chico.Search.Query);
+    }
+
     private static (ChicoViewModel Chico, FakeInactivityTimer Timer, SettingsManager SettingsManager) Create(
         IChatService? chatService = null,
         ITranslatorService? translatorService = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        FakeApps? apps = null)
     {
         TimeProvider time = timeProvider ?? new ManualTimeProvider();
         var settingsManager = new SettingsManager(new FakeStorage());
@@ -262,6 +324,7 @@ public sealed class ChicoViewModelTests
             new TranslatorViewModel(translatorService ?? new ControlledTranslatorService(), new FakeClipboard(), time),
             new ReminderViewModel(reminders, time),
             new AlertViewModel(reminders, new FakeReminderSound(), settingsManager, time),
+            (apps ?? new FakeApps()).CreateSearch(),
             time);
 
         return (chico, inactivityTimer, settingsManager);
