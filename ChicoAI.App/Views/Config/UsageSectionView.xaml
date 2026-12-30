@@ -3,8 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel>
-        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Memória RAM" Content="{Binding Memory}" />
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Processador" Content="{Binding Processor}" />
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Aberto há" Content="{Binding Uptime}" />
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Memória"
+                                Tag="Quanto da memória do computador o Chico ocupa agora." Content="{Binding Memory}" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Processador"
+                                Tag="Quanto do processador o Chico usa agora. Perto de 0% quer dizer que ele não pesa no computador." Content="{Binding Processor}" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Aberto há"
+                                Tag="Há quanto tempo o Chico está aberto." Content="{Binding Uptime}" />
     </StackPanel>
 </UserControl>

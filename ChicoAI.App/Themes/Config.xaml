@@ -54,7 +54,53 @@
         </Setter>
     </Style>
 
-    <!-- Uma linha de configuração: o Header é o nome, e o Content é o valor. -->
+    <!-- O "?" de uma opção. A explicação vem no Tag e fica aberta enquanto ele tiver o mouse ou o teclado. -->
+    <Style x:Key="HelpMark" TargetType="Button">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FieldFocus}" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border Width="18" Height="18" Background="{StaticResource ButtonPressedBrush}" CornerRadius="9">
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Text="?" />
+                        </Border>
+                        <Popup x:Name="Balloon" AllowsTransparency="True" Placement="Bottom" IsHitTestVisible="False">
+                            <Border MaxWidth="280" Background="{StaticResource ButtonPressedBrush}" CornerRadius="12" Padding="12,8">
+                                <TextBlock FontSize="12"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Text="{TemplateBinding Tag}" />
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Balloon" Property="IsOpen" Value="True" />
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Balloon" Property="IsOpen" Value="True" />
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- O título de um grupo de linhas. -->
+    <Style x:Key="RowGroup" TargetType="TextBlock">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+    </Style>
+
+    <!-- Uma linha de configuração: o Header é o nome, o Tag é a explicação do "?", e o Content é o valor. -->
     <Style x:Key="ConfigRow" TargetType="HeaderedContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Height" Value="56" />
@@ -66,11 +112,21 @@
                     <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <DockPanel LastChildFill="False">
                             <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
+                            <Button x:Name="Help"
+                                    Margin="4,0,0,0"
+                                    Style="{StaticResource HelpMark}"
+                                    Tag="{TemplateBinding Tag}"
+                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, StringFormat=O que é: {0}}" />
                             <ContentPresenter DockPanel.Dock="Right"
                                               VerticalAlignment="Center"
                                               TextElement.Foreground="{StaticResource SecondaryTextBrush}" />
                         </DockPanel>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Help" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -19,7 +19,7 @@ public sealed class ConfigViewModelTests
     {
         var storage = new FakeStorage { SaveResult = false };
         var settingsManager = new SettingsManager(storage);
-        var config = new ConfigViewModel([new AudioSectionViewModel(settingsManager)], settingsManager);
+        var config = new ConfigViewModel([new ShortcutsSectionViewModel()], settingsManager);
 
         settingsManager.Change(settingsManager.Current with { Blink = false });
         Assert.True(config.SaveFailed);
@@ -34,7 +34,7 @@ public sealed class ConfigViewModelTests
     {
         var settingsManager = new SettingsManager(new FakeStorage());
         var config = new ConfigViewModel(
-            [new AudioSectionViewModel(settingsManager), new ChicoSectionViewModel(settingsManager)],
+            [new ShortcutsSectionViewModel(), new ChicoSectionViewModel(settingsManager)],
             settingsManager);
         config.SelectedSection = config.Sections[1];
 
@@ -48,7 +48,7 @@ public sealed class ConfigViewModelTests
     {
         var storage = new FakeStorage { SaveResult = false };
         var settingsManager = new SettingsManager(storage);
-        var config = new ConfigViewModel([new AudioSectionViewModel(settingsManager)], settingsManager);
+        var config = new ConfigViewModel([new ShortcutsSectionViewModel()], settingsManager);
         config.Dispose();
 
         settingsManager.Change(settingsManager.Current with { Blink = false });

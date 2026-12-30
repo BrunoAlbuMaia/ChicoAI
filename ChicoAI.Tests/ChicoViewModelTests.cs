@@ -157,6 +157,27 @@ public sealed class ChicoViewModelTests
     }
 
     [Fact]
+    public void ChatAndConfigShortcuts_ShowTheHiddenChico_AndCloseOnTheSecondPress()
+    {
+        var (chico, _, _) = Create();
+        chico.ToggleVisibilityCommand.Execute(null);
+
+        chico.ToggleChatCommand.Execute(null);
+        Assert.True(chico.IsVisible);
+        Assert.Equal(WindowMode.Chat, chico.Mode);
+
+        chico.ToggleConfigCommand.Execute(null);
+        Assert.Equal(WindowMode.Config, chico.Mode);
+
+        chico.ToggleConfigCommand.Execute(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+
+        chico.ToggleChatCommand.Execute(null);
+        chico.ToggleChatCommand.Execute(null);
+        Assert.Equal(WindowMode.Pill, chico.Mode);
+    }
+
+    [Fact]
     public void OpenChat_StopsTimer()
     {
         var (chico, inactivityTimer, _) = Create();
@@ -314,7 +335,7 @@ public sealed class ChicoViewModelTests
         var inactivityTimer = new FakeInactivityTimer();
         var reminders = new FakeReminderService();
         var config = new ConfigViewModel(
-            [new ChicoSectionViewModel(settingsManager), new AudioSectionViewModel(settingsManager)],
+            [new ChicoSectionViewModel(settingsManager), new ShortcutsSectionViewModel()],
             settingsManager);
         var chico = new ChicoViewModel(
             inactivityTimer,

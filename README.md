@@ -47,19 +47,21 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Para | Faça |
 |---|---|
 | Mostrar as opções | Clique no Chico |
-| Abrir as configurações | Clique na engrenagem |
-| Abrir o chat | Clique no balão, ou `Ctrl+Espaço` com o Chico em foco |
+| Abrir ou fechar as configurações | `Alt+S` em qualquer programa, ou a engrenagem |
+| Abrir ou fechar o chat | `Alt+C` em qualquer programa, ou o balão |
 | Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
 | Abrir um app favorito | `Alt+B` em qualquer programa, algumas letras e `Enter` |
 | Escolher os favoritos | Na busca, clique em **Adicionar**. Para tirar um, botão direito nele |
 | Criar, ver ou apagar lembretes | `Alt+L` em qualquer programa |
 | Responder a um lembrete | Clique em **Concluir** ou **Adiar 10 min**. Sem resposta, os olhos ficam vermelhos: clique neles para reabrir |
-| Desligar o som dos lembretes | Configurações, **Áudio** |
+| Ver todos os atalhos | Configurações, **Atalhos** |
+| Saber o que uma opção faz | Nas configurações, passe o mouse no **?** ao lado dela |
+| Desligar o som dos lembretes | Configurações, **Geral** |
 | Enviar no chat ou quebrar a linha | `Enter` ou `Shift+Enter` |
 | Inverter os idiomas | Clique nas setas entre eles |
-| Usar a ChicoAPI de um servidor | Configurações, **Conexão**: informe a URL base, com `https://`, e o token |
+| Usar a ChicoAPI de um servidor | Configurações, **Conexão**: informe o endereço, com `https://`, e o token |
 | Traduzir com IA | Configurações, **Conexão**: informe a sua [chave da OpenAI](https://platform.openai.com/api-keys). O uso é cobrado na sua conta |
-| Ver os gastos com IA ou mudar o limite do mês | Configurações, **Gastos**. Os valores são estimados, em dólar |
+| Ver os gastos com IA ou mudar o limite do mês | Configurações, **Gastos com IA**. Os valores são estimados, em dólar |
 | Recolher | Aperte `Esc` ou clique nos olhos |
 | Mudar de lugar | Arraste o Chico |
 | Esconder ou mostrar | Use o ícone perto do relógio |

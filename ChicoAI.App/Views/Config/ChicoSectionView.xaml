@@ -3,14 +3,29 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel>
-        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Dormir sem uso">
-            <ListBox Style="{StaticResource Options}" ItemsSource="{Binding SleepDelays}" SelectedValue="{Binding SleepAfterMinutes}" AutomationProperties.Name="Dormir sem uso" />
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Dormir quando parado"
+                                Tag="Depois desse tempo sem uso, o Chico fecha os olhos. Passe o mouse nele para acordar.">
+            <ListBox Style="{StaticResource Options}" ItemsSource="{Binding SleepDelays}" SelectedValue="{Binding SleepAfterMinutes}" AutomationProperties.Name="Dormir quando parado" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Piscar os olhos">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Piscar os olhos"
+                                Tag="O Chico pisca de vez em quando. É só visual.">
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Blink}" AutomationProperties.Name="Piscar os olhos" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Seguir o mouse com os olhos">
-            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding FollowMouse}" AutomationProperties.Name="Seguir o mouse com os olhos" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Olhar para o mouse"
+                                Tag="Os olhos acompanham o mouse pela tela. É só visual.">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding FollowMouse}" AutomationProperties.Name="Olhar para o mouse" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Tamanho"
+                                Tag="O tamanho do Chico recolhido. Você vê a mudança ao fechar as configurações.">
+            <ListBox Style="{StaticResource Options}" ItemsSource="{Binding Sizes}" SelectedValue="{Binding Size}" AutomationProperties.Name="Tamanho" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Distância do topo"
+                                Tag="O espaço entre o Chico e a borda de cima da tela.">
+            <ListBox Style="{StaticResource Options}" ItemsSource="{Binding TopOffsets}" SelectedValue="{Binding TopOffset}" AutomationProperties.Name="Distância do topo" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Mover com o mouse"
+                                Tag="Permite arrastar o Chico para outro lugar. Ao abrir uma tela dele, ele volta ao centro.">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CanDrag}" AutomationProperties.Name="Mover com o mouse" />
         </HeaderedContentControl>
     </StackPanel>
 </UserControl>

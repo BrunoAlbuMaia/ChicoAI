@@ -20,15 +20,6 @@
         UseLayoutRounding="True"
         WindowStartupLocation="Manual">
 
-    <Window.InputBindings>
-        <KeyBinding Key="Escape" Command="{Binding GoBackCommand}" />
-        <KeyBinding Key="Space" Modifiers="Control" Command="{Binding OpenChatCommand}" />
-        <!-- Só valem se outro programa já tiver tomado estes atalhos. Senão, quem recebe a tecla é o GlobalHotkey. -->
-        <KeyBinding Key="T" Modifiers="Alt" Command="{Binding ToggleTranslatorCommand}" />
-        <KeyBinding Key="L" Modifiers="Alt" Command="{Binding ToggleReminderCommand}" />
-        <KeyBinding Key="B" Modifiers="Alt" Command="{Binding ToggleSearchCommand}" />
-    </Window.InputBindings>
-
     <Window.ContextMenu>
         <ContextMenu>
             <MenuItem Header="Esconder" Command="{Binding ToggleVisibilityCommand}" />
