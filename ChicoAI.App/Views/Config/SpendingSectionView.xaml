@@ -23,15 +23,18 @@
             <ProgressBar Margin="0,8" Style="{StaticResource SpendingBar}" Value="{Binding Percent, Mode=OneWay}" AutomationProperties.Name="Quanto do limite já foi gasto" />
             <TextBlock Margin="0,0,0,8" Text="{Binding Summary}" />
 
-            <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Resta" Content="{Binding Remaining}" />
-            <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Limite por mês, em US$">
+            <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Ainda pode gastar"
+                                Tag="O que falta para chegar ao limite deste mês." Content="{Binding Remaining}" />
+            <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Limite por mês, em US$"
+                                Tag="Ao chegar nesse valor, o tradutor continua, mas sem IA, até o mês virar ou você aumentar o limite. Use de 0,01 a 1000.">
                 <!-- Vale ao perder o teclado, e não só o foco: fechar com Esc não tira o foco do campo. -->
                 <TextBox x:Name="LimitField" Style="{StaticResource AmountField}" Text="{Binding Limit, UpdateSourceTrigger=Explicit}" LostKeyboardFocus="OnLimitLostFocus" AutomationProperties.Name="Limite por mês, em dólar" />
             </HeaderedContentControl>
             <ItemsControl Focusable="False" ItemsSource="{Binding Features}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="{Binding Key, Mode=OneTime}" Content="{Binding Value, Mode=OneTime}" />
+                        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="{Binding Key, Mode=OneTime}"
+                                Tag="Quantas vezes usou a IA neste mês e quanto custou, em valor estimado." Content="{Binding Value, Mode=OneTime}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

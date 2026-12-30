@@ -3,15 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel>
-        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Sempre no topo">
-            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysOnTop}" AutomationProperties.Name="Sempre no topo" />
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Ficar na frente das janelas"
+                                Tag="O Chico aparece por cima dos outros programas. Desligado, ele pode ficar atrás deles, mas os lembretes ainda vêm para a frente.">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysOnTop}" AutomationProperties.Name="Ficar na frente das janelas" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Iniciar com o Windows">
-            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Iniciar com o Windows" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Abrir junto com o Windows"
+                                Tag="O Chico abre sozinho quando você entra no computador.">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Abrir junto com o Windows" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Fechar painel" Content="Esc" />
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Versão" Content="{Binding Version, Mode=OneTime}" />
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Voltar tudo ao padrão">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Som dos lembretes"
+                                Tag="Toca um som na hora do lembrete. Desligado, ele só aparece na tela.">
+            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ReminderSound}" AutomationProperties.Name="Som dos lembretes" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Versão do Chico"
+                                Tag="O número da versão instalada. Compare com a mais nova na página do Chico no GitHub." Content="{Binding Version, Mode=OneTime}" />
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Voltar tudo ao início"
+                                Tag="Desfaz todas as escolhas destas telas e apaga o endereço, o token e a chave da OpenAI. Lembretes e favoritos continuam.">
             <Button Style="{StaticResource TextButton}" Content="Restaurar" Command="{Binding RestoreDefaultsCommand}" AutomationProperties.Name="Restaurar o padrão" />
         </HeaderedContentControl>
     </StackPanel>

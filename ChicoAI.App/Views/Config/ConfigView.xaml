@@ -12,14 +12,11 @@
              FontSize="14">
     <UserControl.Resources>
         <!-- O WPF escolhe a tela de cada seção pelo tipo da ViewModel. -->
+        <DataTemplate DataType="{x:Type config:ShortcutsSectionViewModel}">
+            <local:ShortcutsSectionView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type config:ChicoSectionViewModel}">
             <local:ChicoSectionView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type config:AppearanceSectionViewModel}">
-            <local:AppearanceSectionView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type config:AudioSectionViewModel}">
-            <local:AudioSectionView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type config:GeneralSectionViewModel}">
             <local:GeneralSectionView />
@@ -76,7 +73,14 @@
                      AutomationProperties.Name="Seções">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Title, Mode=OneTime}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Width="28"
+                                       VerticalAlignment="Center"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="16"
+                                       Text="{Binding Icon, Mode=OneTime}" />
+                            <TextBlock Text="{Binding Title, Mode=OneTime}" />
+                        </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
@@ -104,7 +108,9 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <ContentControl Focusable="False" Content="{Binding SelectedSection}" />
+                    <ScrollViewer Style="{StaticResource ThinScrollViewer}">
+                        <ContentControl Focusable="False" Content="{Binding SelectedSection}" />
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
         </DockPanel>

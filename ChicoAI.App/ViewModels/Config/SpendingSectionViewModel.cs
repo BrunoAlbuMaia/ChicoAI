@@ -39,7 +39,9 @@ public sealed partial class SpendingSectionViewModel(
     // De onde veio o que está à vista. Outra chave tem outros gastos.
     private (string Address, string Token, string Key) _source;
 
-    public override string Title => "Gastos";
+    public override string Title => "Gastos com IA";
+
+    public override string Icon => "\uE8C7";
 
     /// <summary>O gasto à vista, ou nulo antes da primeira resposta e depois de uma falha.</summary>
     [ObservableProperty]

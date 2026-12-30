@@ -10,7 +10,9 @@ public sealed partial class UsageSectionViewModel(IUsageMeter usageMeter) : Sect
 {
     private static readonly TimeSpan MeasureInterval = TimeSpan.FromSeconds(2);
 
-    public override string Title => "Consumo";
+    public override string Title => "Uso do PC";
+
+    public override string Icon => "\uE9D9";
 
     [ObservableProperty]
     public partial string Memory { get; private set; } = "";

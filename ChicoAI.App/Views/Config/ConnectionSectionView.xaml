@@ -3,21 +3,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
     <StackPanel>
-        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="URL base da API">
+        <HeaderedContentControl Style="{StaticResource FirstConfigRow}" Header="Endereço da API"
+                                Tag="Onde está a ChicoAPI, que faz as traduções. Fora deste computador, precisa começar com https://. Vazio volta ao endereço inicial.">
             <!-- Vale ao perder o teclado, e não só o foco: fechar com Esc não tira o foco do campo. -->
-            <TextBox x:Name="AddressField" Style="{StaticResource TextField}" Text="{Binding ApiAddress, UpdateSourceTrigger=Explicit}" LostKeyboardFocus="OnAddressLostFocus" AutomationProperties.Name="URL base da API" />
+            <TextBox x:Name="AddressField" Style="{StaticResource TextField}" Text="{Binding ApiAddress, UpdateSourceTrigger=Explicit}" LostKeyboardFocus="OnAddressLostFocus" AutomationProperties.Name="Endereço da API" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Token">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Token da API"
+                                Tag="A senha da ChicoAPI, se ela pedir uma. Pode ficar vazio. É guardado criptografado.">
             <!-- O WPF não deixa ligar a senha por binding: quem a leva e traz é o code-behind. -->
-            <PasswordBox x:Name="TokenField" Style="{StaticResource SecretField}" LostKeyboardFocus="OnTokenLostFocus" AutomationProperties.Name="Token, opcional" />
+            <PasswordBox x:Name="TokenField" Style="{StaticResource SecretField}" LostKeyboardFocus="OnTokenLostFocus" AutomationProperties.Name="Token da API, opcional" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Chave da OpenAI">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Chave da OpenAI"
+                                Tag="Opcional. Com ela, as traduções usam IA, e o uso é cobrado na sua conta da OpenAI. É guardada criptografada.">
             <PasswordBox x:Name="AiKeyField" Style="{StaticResource SecretField}" LostKeyboardFocus="OnAiKeyLostFocus" AutomationProperties.Name="Chave da OpenAI, opcional, para traduzir com IA" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Modelo de IA">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Modelo de IA"
+                                Tag="Qual IA da OpenAI traduz. Só vale com a chave. Na dúvida, deixe como está. Vazio volta ao inicial.">
             <TextBox x:Name="AiModelField" Style="{StaticResource TextField}" Text="{Binding AiModel, UpdateSourceTrigger=Explicit}" LostKeyboardFocus="OnAiModelLostFocus" AutomationProperties.Name="Modelo de IA" />
         </HeaderedContentControl>
-        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Testar conexão">
+        <HeaderedContentControl Style="{StaticResource ConfigRow}" Header="Testar conexão"
+                                Tag="Traduz uma palavra para conferir se tudo acima funciona. Com a chave, gasta um pouquinho da sua conta.">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Margin="0,0,16,0" VerticalAlignment="Center" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />
                 <Button Style="{StaticResource TextButton}" Content="Testar" Command="{Binding TestCommand}" AutomationProperties.Name="Testar conexão" />

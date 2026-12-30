@@ -40,6 +40,8 @@ public sealed partial class ConnectionSectionViewModel(
 
     public override string Title => "Conexão";
 
+    public override string Icon => "\uE71B";
+
     /// <summary>A URL base. Vazio volta ao endereço inicial.</summary>
     public string ApiAddress
     {
