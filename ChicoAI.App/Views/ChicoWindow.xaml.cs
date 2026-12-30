@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using ChicoAI.App.Models;
 using ChicoAI.App.ViewModels;
+using ChicoAI.App.ViewModels.Config;
 
 namespace ChicoAI.App.Views;
 
@@ -12,16 +13,16 @@ public partial class ChicoWindow : Window
     private readonly ChicoViewModel _viewModel;
     private readonly IslandAnimator _animator;
     private readonly IslandDrag _drag;
-    private GlobalHotkey? _translatorHotkey;
-    private GlobalHotkey? _reminderHotkey;
-    private GlobalHotkey? _searchHotkey;
+    private readonly ShortcutsSectionViewModel _shortcuts;
+    private readonly List<GlobalHotkey> _hotkeys = [];
     private AppSettings _appliedSettings;
 
-    public ChicoWindow(ChicoViewModel viewModel)
+    public ChicoWindow(ChicoViewModel viewModel, ShortcutsSectionViewModel shortcuts)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
+        _shortcuts = shortcuts;
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelChanged;
 
@@ -38,12 +39,12 @@ public partial class ChicoWindow : Window
     {
         base.OnSourceInitialized(e);
         WindowStyling.HideFromAltTab(this);
-        _translatorHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.T,
-            () => OnHotkey(WindowMode.Translator, _viewModel.ToggleTranslatorCommand));
-        _reminderHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.L,
-            () => OnHotkey(WindowMode.Reminder, _viewModel.ToggleReminderCommand));
-        _searchHotkey = new GlobalHotkey(this, ModifierKeys.Alt, Key.B,
-            () => OnHotkey(WindowMode.Search, _viewModel.ToggleSearchCommand));
+        ListenWhenFocused(_shortcuts.Back, _viewModel.GoBackCommand);
+        ListenEverywhere(_shortcuts.Translator, WindowMode.Translator, _viewModel.ToggleTranslatorCommand);
+        ListenEverywhere(_shortcuts.Reminder, WindowMode.Reminder, _viewModel.ToggleReminderCommand);
+        ListenEverywhere(_shortcuts.Search, WindowMode.Search, _viewModel.ToggleSearchCommand);
+        ListenEverywhere(_shortcuts.Chat, WindowMode.Chat, _viewModel.ToggleChatCommand);
+        ListenEverywhere(_shortcuts.Config, WindowMode.Config, _viewModel.ToggleConfigCommand);
     }
 
     protected override void OnDeactivated(EventArgs e)
@@ -54,9 +55,7 @@ public partial class ChicoWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        _translatorHotkey?.Dispose();
-        _reminderHotkey?.Dispose();
-        _searchHotkey?.Dispose();
+        _hotkeys.ForEach(hotkey => hotkey.Dispose());
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _animator.Completed -= OnAnimationCompleted;
         _animator.Detach();
@@ -143,6 +142,26 @@ public partial class ChicoWindow : Window
 
     private void OnAnimationCompleted(object? sender, EventArgs e) =>
         WindowFraming.ReleaseRoom(this, Island, IslandScale, _viewModel.Mode);
+
+    private static (ModifierKeys Modifier, Key Key) KeysOf(ShortcutViewModel shortcut) =>
+        (Enum.Parse<ModifierKeys>(shortcut.Shortcut.Modifier), Enum.Parse<Key>(shortcut.Shortcut.Key));
+
+    private void ListenWhenFocused(ShortcutViewModel shortcut, ICommand command)
+    {
+        var (modifier, key) = KeysOf(shortcut);
+        InputBindings.Add(new KeyBinding { Modifiers = modifier, Key = key, Command = command });
+    }
+
+    private void ListenEverywhere(ShortcutViewModel shortcut, WindowMode panel, ICommand toggle)
+    {
+        var (modifier, key) = KeysOf(shortcut);
+        var hotkey = new GlobalHotkey(this, modifier, key, () => OnHotkey(panel, toggle));
+        _hotkeys.Add(hotkey);
+        shortcut.IsTaken = !hotkey.IsRegistered;
+
+        // Só vale se outro programa já tiver tomado o atalho. Senão, quem recebe a tecla é o GlobalHotkey.
+        ListenWhenFocused(shortcut, toggle);
+    }
 
     private void OnHotkey(WindowMode panel, ICommand toggle)
     {

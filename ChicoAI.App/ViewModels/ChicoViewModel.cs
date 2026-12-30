@@ -159,8 +159,24 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void OpenChat()
     {
+        // Pelo atalho, o Chico pode estar escondido, e uma janela escondida não recebe o teclado.
+        IsVisible = true;
         Mode = WindowMode.Chat;
         RegisterInteraction();
+    }
+
+    /// <summary>O que o atalho faz: abre o chat ou, já aberto, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void ToggleChat()
+    {
+        if (Mode is WindowMode.Chat)
+        {
+            Collapse();
+        }
+        else
+        {
+            OpenChat();
+        }
     }
 
     [RelayCommand]
@@ -225,6 +241,20 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Config.SelectFirst();
         Mode = WindowMode.Config;
         RegisterInteraction();
+    }
+
+    /// <summary>O que o atalho faz: abre as configurações ou, já abertas, recolhe o Chico.</summary>
+    [RelayCommand]
+    private void ToggleConfig()
+    {
+        if (Mode is WindowMode.Config)
+        {
+            Collapse();
+        }
+        else
+        {
+            OpenConfig();
+        }
     }
 
     [RelayCommand]

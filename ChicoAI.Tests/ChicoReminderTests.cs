@@ -22,7 +22,7 @@ public sealed class ChicoReminderTests
         _chico = new ChicoViewModel(
             _inactivityTimer,
             _settings,
-            new ConfigViewModel([new AudioSectionViewModel(_settings)], _settings),
+            new ConfigViewModel([new ShortcutsSectionViewModel()], _settings),
             new ChatViewModel(new ControlledChatService()),
             new TranslatorViewModel(new ControlledTranslatorService(), new FakeClipboard(), _time),
             new ReminderViewModel(_service, _time),

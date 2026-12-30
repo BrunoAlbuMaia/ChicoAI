@@ -91,9 +91,9 @@ public partial class App : Application
         services.AddSingleton<IWindowsStartup>(_ => new WindowsStartup(Environment.ProcessPath!, WindowsKey));
 
         // A ordem aqui é a ordem do menu.
+        services.AddSingleton<ShortcutsSectionViewModel>();
+        services.AddSingleton<SectionViewModel>(provider => provider.GetRequiredService<ShortcutsSectionViewModel>());
         services.AddSingleton<SectionViewModel, ChicoSectionViewModel>();
-        services.AddSingleton<SectionViewModel, AppearanceSectionViewModel>();
-        services.AddSingleton<SectionViewModel, AudioSectionViewModel>();
         services.AddSingleton<SectionViewModel, GeneralSectionViewModel>();
         services.AddSingleton<SectionViewModel, ConnectionSectionViewModel>();
         services.AddSingleton<SectionViewModel, SpendingSectionViewModel>();
