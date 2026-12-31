@@ -7,7 +7,7 @@ public sealed class ShortcutsSectionViewModel : SectionViewModel
 {
     public ShortcutsSectionViewModel()
     {
-        Everywhere = [Voice, Search, Translator, Reminder, Chat, Config];
+        Everywhere = [Voice, Search, ToEnglish, ToPortuguese, Translator, Reminder, Chat, Config];
         WhenFocused = [Back];
     }
 
@@ -21,8 +21,14 @@ public sealed class ShortcutsSectionViewModel : SectionViewModel
     public ShortcutViewModel Search { get; } = new(new Shortcut(
         "Abrir um app favorito", "Abre a busca. Digite algumas letras do app e aperte Enter.", "Alt", "B"));
 
+    public ShortcutViewModel ToEnglish { get; } = new(new Shortcut(
+        "Trocar a seleção pelo inglês", "Selecione o que você escreveu, em qualquer programa, e aperte. Confira o texto antes de enviar.", "Alt", "E"));
+
+    public ShortcutViewModel ToPortuguese { get; } = new(new Shortcut(
+        "Ver a seleção em português", "Selecione um texto em inglês, em qualquer programa, e aperte. A tradução aparece no Chico.", "Alt", "P"));
+
     public ShortcutViewModel Translator { get; } = new(new Shortcut(
-        "Traduzir", "Abre o tradutor entre inglês e português. Aperte de novo para fechar.", "Alt", "T"));
+        "Abrir o tradutor", "Traduz o que você escrever, entre inglês e português. Aperte de novo para fechar.", "Alt", "T"));
 
     public ShortcutViewModel Reminder { get; } = new(new Shortcut(
         "Criar ou ver lembretes", "Abre os lembretes, para criar um novo ou apagar os que esperam a hora.", "Alt", "L"));
