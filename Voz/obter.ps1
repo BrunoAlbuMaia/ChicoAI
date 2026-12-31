@@ -7,6 +7,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+
+# Chamado a partir do PowerShell 7, como no GitHub, este herdaria os módulos dele, que não funcionam aqui.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $url = "https://github.com/BrunoAlbuMaia/ChicoAI/releases/download/$Release/tinyasr-win-x64.zip"
