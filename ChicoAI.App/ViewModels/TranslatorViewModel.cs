@@ -66,7 +66,19 @@ public sealed partial class TranslatorViewModel(
     private static string NameOf(Language language) =>
         language is Language.Portuguese ? "Português" : "Inglês";
 
-    private static string MessageFor(ChicoApiException error) => error switch
+    /// <summary>Mostra um texto que veio de outro programa, já com o resultado, sem pedir de novo à ChicoAPI.</summary>
+    public void Show(SelectionAnswer answer)
+    {
+        Source = answer.Source;
+        Draft = answer.Text;
+
+        // Mudar o campo pede uma tradução, e esta já chegou.
+        _current?.Cancel();
+        _current = null;
+        Finish(answer.Translation, answer.Error);
+    }
+
+    public static string MessageFor(ChicoApiException error) => error switch
     {
         { IsTokenRejected: true } => TokenRejectedMessage,
         { IsOffline: true } => OfflineMessage,

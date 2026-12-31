@@ -331,6 +331,7 @@ public sealed class ChicoViewModelTests
             new AlertViewModel(reminders, new FakeReminderSound(), settingsManager, time),
             (apps ?? new FakeApps()).CreateSearch(),
             new VoiceViewModel(new ControlledVoiceListener(), new FakeApps(), time),
+            new SelectionViewModel(new FakeSelectedText(), new ControlledTranslatorService()),
             time);
 
         return (chico, inactivityTimer, settingsManager);

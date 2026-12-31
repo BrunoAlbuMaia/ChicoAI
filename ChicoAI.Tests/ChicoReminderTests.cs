@@ -29,6 +29,7 @@ public sealed class ChicoReminderTests
             new AlertViewModel(_service, _sound, _settings, _time),
             new FakeApps().CreateSearch(),
             new VoiceViewModel(new ControlledVoiceListener(), new FakeApps(), _time),
+            new SelectionViewModel(new FakeSelectedText(), new ControlledTranslatorService()),
             _time);
     }
 

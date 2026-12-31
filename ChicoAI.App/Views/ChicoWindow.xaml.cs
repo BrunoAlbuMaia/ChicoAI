@@ -41,6 +41,8 @@ public partial class ChicoWindow : Window
         WindowStyling.HideFromAltTab(this);
         ListenWhenFocused(_shortcuts.Back, _viewModel.GoBackCommand);
         ListenEverywhere(_shortcuts.Voice, null, _viewModel.ToggleVoiceCommand);
+        ListenEverywhere(_shortcuts.ToEnglish, null, _viewModel.TranslateSelectionToEnglishCommand);
+        ListenEverywhere(_shortcuts.ToPortuguese, null, _viewModel.TranslateSelectionToPortugueseCommand);
         ListenEverywhere(_shortcuts.Translator, WindowMode.Translator, _viewModel.ToggleTranslatorCommand);
         ListenEverywhere(_shortcuts.Reminder, WindowMode.Reminder, _viewModel.ToggleReminderCommand);
         ListenEverywhere(_shortcuts.Search, WindowMode.Search, _viewModel.ToggleSearchCommand);
@@ -115,7 +117,7 @@ public partial class ChicoWindow : Window
 
             // Aberto pelo ícone da bandeja, o painel ainda não teria o teclado, e o Esc não funcionaria.
             // O alerta se abre sozinho, e pedir o teclado o tiraria de quem está escrevendo em outro programa.
-            if (_viewModel.Mode is not WindowMode.Alert)
+            if (_viewModel.Mode is not WindowMode.Alert && _viewModel.TakesKeyboard)
             {
                 Activate();
             }

@@ -18,6 +18,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 - Segue o mouse com os olhos, pisca e dorme quando fica sem uso.
 - Cresce ao ser clicado e mostra o chat, o microfone, o tradutor e as configurações.
 - Traduz textos entre português e inglês, com a ChicoAPI ligada.
+- Troca pelo inglês o que você escreveu em outro programa, como o Teams, sem copiar nem colar.
 - Lembra você do que marcar, na hora certa, com som e sem tirar o teclado do que você está fazendo.
 - Deixa escolher o endereço e o token da ChicoAPI.
 - Traduz com IA, se você informar a sua chave da OpenAI.
@@ -51,6 +52,8 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Abrir ou fechar as configurações | `Alt+S` em qualquer programa, ou a engrenagem |
 | Abrir ou fechar o chat | `Alt+C` em qualquer programa, ou o balão |
 | Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
+| Trocar pelo inglês o que você escreveu | Selecione o texto, em qualquer programa, e aperte `Alt+E`. Confira antes de enviar. `Ctrl+Z` desfaz na maioria dos programas |
+| Entender um texto em inglês | Selecione o texto, em qualquer programa, e aperte `Alt+P`. A tradução aparece no Chico |
 | Abrir um app falando | `Alt+V` em qualquer programa, ou o microfone. Com os olhos verdes, diga "Abre a calculadora" |
 | Desistir de falar | `Alt+V` de novo ou `Esc` |
 | Abrir um app favorito | `Alt+B` em qualquer programa, algumas letras e `Enter` |
@@ -74,9 +77,11 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 
 O microfone só abre quando você aperta `Alt+V` ou o botão dele, e fecha quando você para de falar, ou em 10 segundos. A sua voz é entendida no próprio computador: nada é gravado nem enviado.
 
-O que você escreve no tradutor vai só para a ChicoAPI e não é gravado pelo Chico. Ela começa no seu próprio computador, e nada sai pela internet. Se você informar o endereço de um servidor em **Conexão**, o texto passa a ir para ele, sempre por HTTPS.
+O que você escreve no tradutor, ou seleciona e traduz com `Alt+E` e `Alt+P`, vai só para a ChicoAPI e não é gravado pelo Chico. Ela começa no seu próprio computador, e nada sai pela internet. Se você informar o endereço de um servidor em **Conexão**, o texto passa a ir para ele, sempre por HTTPS.
 
-Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois, só quanto cada uso gastou e o limite que você escolheu. Sem a chave, nada vai para a OpenAI.
+Se você informar uma chave da OpenAI, o texto e a chave passam pela ChicoAPI, que envia o texto à OpenAI. A ChicoAPI não guarda nenhum dos dois, só quanto cada uso gastou e o limite que você escolheu. Sem a chave, nada vai para a OpenAI. Lembre disso ao traduzir conversas de trabalho.
+
+O Chico só lê um texto selecionado quando você aperta um desses dois atalhos. Para isso, ele copia o texto e depois devolve o que estava na área de transferência. Com o histórico do Windows (`Win+V`) ligado, o texto original pode aparecer nele.
 
 As configurações, os lembretes e os apps favoritos ficam só no seu computador, em `%LocalAppData%\ChicoAI`. O token e a chave ficam criptografados pelo Windows; o resto, não.
 

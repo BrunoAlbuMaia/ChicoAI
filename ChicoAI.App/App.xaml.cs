@@ -125,6 +125,8 @@ public partial class App : Application
             new TinyAsrRecognizer(VoiceFolder, provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IVoiceCommandListener, VoiceCommandListener>();
 
+        services.AddSingleton<ISelectedText, WindowsSelectedText>();
+
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();
         services.AddSingleton<TranslatorViewModel>();
@@ -132,6 +134,7 @@ public partial class App : Application
         services.AddSingleton<AlertViewModel>();
         services.AddSingleton<SearchViewModel>();
         services.AddSingleton<VoiceViewModel>();
+        services.AddSingleton<SelectionViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();

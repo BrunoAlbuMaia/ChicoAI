@@ -9,6 +9,10 @@
              Foreground="{StaticResource PrimaryTextBrush}"
              FontFamily="Segoe UI Variable Text, Segoe UI"
              FontSize="14">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
+    </UserControl.Resources>
+
     <Grid Margin="{x:Static views:IslandMetrics.ChatPadding}">
         <Grid.RowDefinitions>
             <!-- O lugar dos olhos, que são os da ChicoWindow. -->
@@ -73,6 +77,7 @@
                         <Button HorizontalAlignment="Left"
                                 Style="{StaticResource TextButton}"
                                 Content="Tentar de novo"
+                                Visibility="{Binding IsWriting, Converter={StaticResource VisibleWhenTrue}}"
                                 Command="{Binding TranslateCommand}" />
                     </StackPanel>
                 </Grid>
