@@ -12,6 +12,7 @@ public sealed class ChicoVoiceTests : IDisposable
     private static readonly AppEntry Code = FakeApps.App("Visual Studio Code");
     private static readonly AppEntry Insiders = FakeApps.App("Visual Studio Insiders");
 
+    private readonly ScreenThread _screen = new();
     private readonly ManualTimeProvider _time = new();
     private readonly ControlledVoiceListener _listener = new();
     private readonly FakeApps _apps = new();
@@ -61,7 +62,6 @@ public sealed class ChicoVoiceTests : IDisposable
         WaitFor(() => _chico.State is AgentState.Happy);
         Assert.Equal(WindowMode.Pill, _chico.Mode);
 
-        // O sorriso precisa terminar: o xUnit espera por ele, e o relógio do teste não anda sozinho.
         _time.Advance(TimeSpan.FromSeconds(2));
         WaitFor(() => _chico.State is AgentState.Idle);
     }
@@ -197,8 +197,12 @@ public sealed class ChicoVoiceTests : IDisposable
         _chico.CollapseCommand.Execute(null);
     }
 
-    // Cada teste termina o que começou: o xUnit espera os comandos ainda em andamento.
-    private void Toggle() => _chico.ToggleVoiceCommand.Execute(null);
+    private void Toggle()
+    {
+        // Aqui, e não no construtor, porque o xUnit troca o contexto antes de cada teste. Depois, ele mesmo o desfaz.
+        SynchronizationContext.SetSynchronizationContext(_screen);
+        _chico.ToggleVoiceCommand.Execute(null);
+    }
 
     private void Answer(VoiceOutcome outcome, string heard, params AppEntry[] apps)
     {
@@ -210,8 +214,7 @@ public sealed class ChicoVoiceTests : IDisposable
 
     private IEnumerable<string> ShownNames() => _chico.Search.Rows.SelectMany(row => row).Select(tile => tile.Name);
 
-    private static void WaitFor(Func<bool> condition) =>
-        Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)));
+    private void WaitFor(Func<bool> condition) => _screen.RunUntil(condition);
 
     private sealed class MemoryStorage : ISettingsStorage
     {

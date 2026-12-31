@@ -4,6 +4,9 @@ using ChicoAI.App.Services;
 namespace ChicoAI.Tests;
 
 /// <summary>Com a biblioteca e o modelo de verdade, os mesmos que vão no instalador.</summary>
+/// <remarks>Rodam sozinhos: o modelo ocupa o processador e atrasaria os testes que dependem do relógio.</remarks>
+[Collection(nameof(TinyAsrRecognizerTests))]
+[CollectionDefinition(nameof(TinyAsrRecognizerTests), DisableParallelization = true)]
 public sealed class TinyAsrRecognizerTests
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Voz");
