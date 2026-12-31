@@ -26,6 +26,8 @@ public partial class App : Application
     private static readonly string FavoritesFile = Path.Combine(DataFolder, "favoritos.json");
     private static readonly string IconsFolder = Path.Combine(DataFolder, "icones");
 
+    private static readonly string VoiceFolder = Path.Combine(AppContext.BaseDirectory, "Voz");
+
     private const string WindowsKey = @"Software\Microsoft\Windows\CurrentVersion";
 
     private readonly SingleInstance _singleInstance = new("ChicoAI");
@@ -117,6 +119,11 @@ public partial class App : Application
         services.AddSingleton<IAppLauncher, WindowsAppLauncher>();
         services.AddSingleton<IAppIcons>(_ => new WindowsAppIcons(IconsFolder));
         services.AddSingleton<IFilePicker, WindowsFilePicker>();
+
+        services.AddSingleton<IMicrophone, WindowsMicrophone>();
+        services.AddSingleton<ISpeechRecognizer>(provider =>
+            new TinyAsrRecognizer(VoiceFolder, provider.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<IVoiceCommandListener, VoiceCommandListener>();
 
         services.AddSingleton<ConfigViewModel>();
         services.AddSingleton<ChatViewModel>();

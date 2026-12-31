@@ -31,6 +31,7 @@ public static class AppNameMatcher
     {
         ["zap"] = "whatsapp",
         ["zapzap"] = "whatsapp",
+        ["tim"] = "teams",
         ["tims"] = "teams",
         ["times"] = "teams",
         ["ultlook"] = "outlook",

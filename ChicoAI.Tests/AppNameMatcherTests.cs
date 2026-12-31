@@ -18,6 +18,7 @@ public sealed class AppNameMatcherTests
     [InlineData("spotify", "Spotify")]
     [InlineData("spotfy", "Spotify")]
     [InlineData("zap", "WhatsApp")]
+    [InlineData("tim", "Microsoft Teams")]
     [InlineData("tims", "Microsoft Teams")]
     [InlineData("times", "Microsoft Teams")]
     [InlineData("teams", "Microsoft Teams")]
