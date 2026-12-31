@@ -45,9 +45,8 @@
     <SolidColorBrush x:Key="PrimaryButtonPressedBrush" Color="#66C7AA" po:Freeze="True" />
     <SolidColorBrush x:Key="PrimaryButtonTextBrush" Color="#0B1F19" po:Freeze="True" />
 
-    <!-- Microfone: ligado e mutado -->
+    <!-- Microfone aberto -->
     <SolidColorBrush x:Key="MicrophoneOnBrush" Color="#7FE0C3" po:Freeze="True" />
-    <SolidColorBrush x:Key="MicrophoneMutedBrush" Color="#FF5C5C" po:Freeze="True" />
 
     <!-- O texto traduzido -->
     <SolidColorBrush x:Key="TranslationBrush" Color="#7FE0C3" po:Freeze="True" />

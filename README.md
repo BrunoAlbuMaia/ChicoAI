@@ -11,7 +11,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 </div>
 
 > [!NOTE]
-> O Chico está em desenvolvimento. O chat responde com frases de exemplo, sem IA, e o microfone é só visual. O tradutor funciona, mas precisa da [ChicoAPI](https://github.com/BrunoAlbuMaia/ChicoAPI), no mesmo computador ou em um servidor seu, e o instalador ainda não a traz.
+> O Chico está em desenvolvimento. O chat responde com frases de exemplo, sem IA, e a voz só abre apps. O tradutor funciona, mas precisa da [ChicoAPI](https://github.com/BrunoAlbuMaia/ChicoAPI), no mesmo computador ou em um servidor seu, e o instalador ainda não a traz.
 
 ## O que ele já faz
 
@@ -22,6 +22,7 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 - Deixa escolher o endereço e o token da ChicoAPI.
 - Traduz com IA, se você informar a sua chave da OpenAI.
 - Mostra quanto a IA gastou no mês e deixa mudar o limite.
+- Abre um app quando você pede falando, como em "Abre a calculadora", sem precisar de internet.
 - Abre os seus apps favoritos pelo teclado, com os ícones de verdade.
 - Pode ser arrastado pela tela.
 - Tem um painel para mudar o tamanho, a distância do topo, o tempo até dormir e mais.
@@ -50,6 +51,8 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Abrir ou fechar as configurações | `Alt+S` em qualquer programa, ou a engrenagem |
 | Abrir ou fechar o chat | `Alt+C` em qualquer programa, ou o balão |
 | Abrir ou fechar o tradutor | `Alt+T` em qualquer programa, ou o botão ao lado da engrenagem |
+| Abrir um app falando | `Alt+V` em qualquer programa, ou o microfone. Com os olhos verdes, diga "Abre a calculadora" |
+| Desistir de falar | `Alt+V` de novo ou `Esc` |
 | Abrir um app favorito | `Alt+B` em qualquer programa, algumas letras e `Enter` |
 | Escolher os favoritos | Na busca, clique em **Adicionar**. Para tirar um, botão direito nele |
 | Criar, ver ou apagar lembretes | `Alt+L` em qualquer programa |
@@ -68,6 +71,8 @@ Um personagem com dois olhos que flutua no topo da tela do Windows.
 | Encerrar | Botão direito no Chico e **Sair** |
 
 ## Privacidade
+
+O microfone só abre quando você aperta `Alt+V` ou o botão dele, e fecha quando você para de falar, ou em 10 segundos. A sua voz é entendida no próprio computador: nada é gravado nem enviado.
 
 O que você escreve no tradutor vai só para a ChicoAPI e não é gravado pelo Chico. Ela começa no seu próprio computador, e nada sai pela internet. Se você informar o endereço de um servidor em **Conexão**, o texto passa a ir para ele, sempre por HTTPS.
 
@@ -115,6 +120,10 @@ O GitHub testa cada envio e publica as versões sozinho. Com o Git Flow:
 4. `git push origin main develop v0.9.0`
 
 Quando a tag chega, o instalador é gerado e aparece em [Releases](https://github.com/BrunoAlbuMaia/ChicoAI/releases).
+
+## Créditos
+
+A voz usa o [TinyASR](https://github.com/dkaraush/tinyasr), com licença Apache 2.0, e o [Silero VAD](https://github.com/snakers4/silero-vad), com licença MIT. As licenças vão junto na instalação, na pasta `Voz`.
 
 ## Autor
 

@@ -122,22 +122,6 @@ public sealed class ChicoViewModelTests
     }
 
     [Fact]
-    public void ToggleMicrophone_OnlyMutesAndUnmutes()
-    {
-        var (chico, _, _) = Create();
-        chico.ExpandCommand.Execute(null);
-
-        Assert.True(chico.IsMicrophoneMuted);
-        chico.ToggleMicrophoneCommand.Execute(null);
-
-        Assert.False(chico.IsMicrophoneMuted);
-        Assert.Equal(WindowMode.Open, chico.Mode);
-
-        chico.ToggleMicrophoneCommand.Execute(null);
-        Assert.True(chico.IsMicrophoneMuted);
-    }
-
-    [Fact]
     public async Task ChatReply_MakesChicoThink_AndKeepsHimAwake()
     {
         var chatService = new ControlledChatService();
@@ -346,6 +330,7 @@ public sealed class ChicoViewModelTests
             new ReminderViewModel(reminders, time),
             new AlertViewModel(reminders, new FakeReminderSound(), settingsManager, time),
             (apps ?? new FakeApps()).CreateSearch(),
+            new VoiceViewModel(new ControlledVoiceListener(), new FakeApps(), time),
             time);
 
         return (chico, inactivityTimer, settingsManager);

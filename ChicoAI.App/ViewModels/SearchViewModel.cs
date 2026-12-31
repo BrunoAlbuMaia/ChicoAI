@@ -35,6 +35,8 @@ public sealed partial class SearchViewModel : ObservableObject
     private readonly List<AppTileViewModel> _favorites;
     private List<AppTileViewModel> _installed = [];
     private List<AppTileViewModel> _shown = [];
+    private List<AppTileViewModel> _options = [];
+    private string _answer = "";
     private bool _isLoading;
 
     public SearchViewModel(
@@ -68,12 +70,17 @@ public sealed partial class SearchViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(Hint), nameof(Footer))]
     public partial bool IsAdding { get; private set; }
 
+    /// <summary>Verdadeiro quando o painel mostra o que saiu de um pedido falado, no lugar dos favoritos.</summary>
+    public bool IsAnswering => _answer.Length > 0;
+
     /// <summary>Verdadeiro com a janela de escolher arquivo aberta. Clicar nela não é clicar fora do Chico.</summary>
     public bool IsPickingFile { get; private set; }
 
     public string Hint => IsAdding ? "Qual app adicionar?" : "O que vamos abrir?";
 
-    public string Footer => $"setas escolher · Enter {(IsAdding ? "adicionar" : "abrir")} · Esc {(IsAdding ? "voltar" : "fechar")}";
+    public string Footer => IsAnswering && _options.Count == 0
+        ? "Esc fechar"
+        : $"setas escolher · Enter {(IsAdding ? "adicionar" : "abrir")} · Esc {(IsAdding ? "voltar" : "fechar")}";
 
     /// <summary>Os quadros à vista, já divididos em linhas.</summary>
     [ObservableProperty]
@@ -93,7 +100,26 @@ public sealed partial class SearchViewModel : ObservableObject
 
     private AppTileViewModel? Selected => _shown.Find(tile => tile.IsSelected);
 
-    partial void OnQueryChanged(string value) => Refresh();
+    /// <summary>Mostra o que saiu de um pedido falado. Digitar ou fechar volta aos favoritos.</summary>
+    public void ShowAnswer(VoiceAnswer answer)
+    {
+        Reset();
+        _answer = answer.Message;
+        _options = [.. answer.Apps.Select(CreateTile)];
+        Refresh();
+    }
+
+    partial void OnQueryChanged(string value)
+    {
+        ClearAnswer();
+        Refresh();
+    }
+
+    private void ClearAnswer()
+    {
+        _answer = "";
+        _options = [];
+    }
 
     /// <summary>Volta ao começo: os favoritos, sem texto. Vale ao fechar e ao desistir de adicionar.</summary>
     [RelayCommand]
@@ -101,6 +127,7 @@ public sealed partial class SearchViewModel : ObservableObject
     {
         IsAdding = false;
         _installed = [];
+        ClearAnswer();
         Query = "";
         Refresh();
     }
@@ -157,7 +184,9 @@ public sealed partial class SearchViewModel : ObservableObject
         }
         else
         {
-            Message = $"Não consegui abrir {app.Name}. Se ele foi desinstalado, remova com o botão direito.";
+            Message = IsAnswering
+                ? $"Não consegui abrir {app.Name}."
+                : $"Não consegui abrir {app.Name}. Se ele foi desinstalado, remova com o botão direito.";
         }
     }
 
@@ -233,21 +262,27 @@ public sealed partial class SearchViewModel : ObservableObject
     private void Refresh()
     {
         string query = Query.Trim();
-        _shown = Filter(IsAdding ? _installed : _favorites, query);
-        ShowsAddButton = !IsAdding && _favorites.Count == 0;
+        _shown = IsAnswering ? [.. _options] : Filter(IsAdding ? _installed : _favorites, query);
+        ShowsAddButton = !IsAdding && !IsAnswering && _favorites.Count == 0;
         Message = ChooseMessage(query);
 
-        if (!IsAdding && query.Length == 0 && _favorites.Count > 0)
+        if (!IsAdding && !IsAnswering && query.Length == 0 && _favorites.Count > 0)
         {
             _shown.Add(_addTile);
         }
 
         Rows = [.. _shown.Chunk(Columns)];
+        OnPropertyChanged(nameof(Footer));
         Select(_shown.FirstOrDefault());
     }
 
     private string ChooseMessage(string query)
     {
+        if (IsAnswering)
+        {
+            return _answer;
+        }
+
         if (IsAdding && _isLoading)
         {
             return LoadingMessage;
@@ -293,7 +328,7 @@ public sealed partial class SearchViewModel : ObservableObject
     private void Select(AppTileViewModel? tile)
     {
         // Todos, e não só os à vista: o escolhido antes pode ter saído do filtro.
-        foreach (AppTileViewModel other in _favorites.Concat(_installed).Append(_addTile))
+        foreach (AppTileViewModel other in _favorites.Concat(_installed).Concat(_options).Append(_addTile))
         {
             other.IsSelected = other == tile;
         }

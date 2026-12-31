@@ -7,13 +7,16 @@ public sealed class ShortcutsSectionViewModel : SectionViewModel
 {
     public ShortcutsSectionViewModel()
     {
-        Everywhere = [Search, Translator, Reminder, Chat, Config];
+        Everywhere = [Voice, Search, Translator, Reminder, Chat, Config];
         WhenFocused = [Back];
     }
 
     public override string Title => "Atalhos";
 
     public override string Icon => "\uE765";
+
+    public ShortcutViewModel Voice { get; } = new(new Shortcut(
+        "Abrir um app falando", "Aperte e diga, por exemplo, “Abre a calculadora”. O microfone fecha quando você para de falar.", "Alt", "V"));
 
     public ShortcutViewModel Search { get; } = new(new Shortcut(
         "Abrir um app favorito", "Abre a busca. Digite algumas letras do app e aperte Enter.", "Alt", "B"));

@@ -68,7 +68,7 @@ public partial class SearchView : UserControl
 
     // Só um favorito tem o que remover.
     private void OnTileMenuOpening(object sender, ContextMenuEventArgs e) =>
-        e.Handled = DataContext is SearchViewModel { IsAdding: true }
+        e.Handled = DataContext is SearchViewModel { IsAdding: true } or SearchViewModel { IsAnswering: true }
             || ((FrameworkElement)sender).DataContext is AppTileViewModel { IsAdd: true };
 
     private static VirtualizingStackPanel? FindPanel(DependencyObject parent)

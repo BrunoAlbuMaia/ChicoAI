@@ -9,7 +9,7 @@
     <!-- Só para o ícone perto do relógio, que o WPF não tem. -->
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\chico.ico</ApplicationIcon>
-    <Version>0.15.0</Version>
+    <Version>0.16.0</Version>
     <!-- O nome que o Windows mostra, como no Gerenciador de Tarefas. -->
     <AssemblyTitle>ChicoAI</AssemblyTitle>
     <Product>ChicoAI</Product>
@@ -28,5 +28,25 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
   </ItemGroup>
+
+  <!-- A biblioteca de voz e o modelo ficam fora do Git, em uma release própria. O roteiro os baixa e confere. -->
+  <PropertyGroup>
+    <VoiceRelease>tinyasr-1</VoiceRelease>
+    <VoiceSha256>31a1666e3b2f99399661b8d331432a1289befba6581e48c7fb306946e712d40f</VoiceSha256>
+    <VoiceRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\Voz'))</VoiceRoot>
+    <VoiceFolder>$(VoiceRoot)\arquivos\$(VoiceRelease)</VoiceFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="$(VoiceFolder)\tinyasr.dll" Link="tinyasr.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(VoiceFolder)\en-es-it-pt.tzf" Link="Voz\en-es-it-pt.tzf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(VoiceFolder)\silero_vad.onnx" Link="Voz\silero_vad.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(VoiceFolder)\LICENSE-tinyasr.txt" Link="Voz\LICENSE-tinyasr.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(VoiceFolder)\LICENSE-silero-vad.txt" Link="Voz\LICENSE-silero-vad.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="GetVoiceFiles" BeforeTargets="PrepareForBuild" Condition="!Exists('$(VoiceFolder)\tinyasr.dll')">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(VoiceRoot)\obter.ps1&quot; -Release $(VoiceRelease) -Sha256 $(VoiceSha256) -Destination &quot;$(VoiceFolder)&quot;" />
+  </Target>
 
 </Project>

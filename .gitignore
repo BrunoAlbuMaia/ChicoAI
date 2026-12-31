@@ -16,6 +16,9 @@ publish/
 /Installer/output/
 *.pubxml.user
 
+# Biblioteca de voz, baixada ao compilar
+/Voz/arquivos/
+
 # Resultados de testes
 TestResults/
 *.trx

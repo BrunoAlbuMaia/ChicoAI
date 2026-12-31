@@ -97,8 +97,8 @@
                             AutomationProperties.Name="Chat" />
                     <Button Margin="6,0,0,0"
                             Style="{StaticResource CircleButton}"
-                            Command="{Binding ToggleMicrophoneCommand}"
-                            AutomationProperties.Name="Mutar ou desmutar o microfone">
+                            Command="{Binding ToggleVoiceCommand}"
+                            AutomationProperties.Name="Abrir um app falando">
                         <TextBlock Style="{StaticResource MicrophoneIcon}" />
                     </Button>
                 </StackPanel>
