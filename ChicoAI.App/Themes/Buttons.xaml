@@ -87,14 +87,12 @@
         </Setter>
     </Style>
 
-    <!-- O mesmo microfone na pílula e no chat. A escolha é uma só, guardada no ChicoViewModel. -->
+    <!-- O mesmo microfone na pílula e no chat. Verde só com ele aberto de verdade. -->
     <Style x:Key="MicrophoneIcon" TargetType="TextBlock">
         <Setter Property="Text" Value="&#xE720;" />
-        <Setter Property="Foreground" Value="{StaticResource MicrophoneOnBrush}" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding DataContext.IsMicrophoneMuted, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                <Setter Property="Text" Value="&#xF781;" />
-                <Setter Property="Foreground" Value="{StaticResource MicrophoneMutedBrush}" />
+            <DataTrigger Binding="{Binding DataContext.Voice.IsListening, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource MicrophoneOnBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

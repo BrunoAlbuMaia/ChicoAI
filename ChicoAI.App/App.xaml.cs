@@ -131,6 +131,7 @@ public partial class App : Application
         services.AddSingleton<ReminderViewModel>();
         services.AddSingleton<AlertViewModel>();
         services.AddSingleton<SearchViewModel>();
+        services.AddSingleton<VoiceViewModel>();
         services.AddSingleton<ChicoViewModel>();
         services.AddSingleton<ChicoWindow>();
         services.AddSingleton<TrayIcon>();

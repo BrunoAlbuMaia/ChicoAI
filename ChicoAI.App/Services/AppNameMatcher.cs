@@ -59,7 +59,10 @@ public static class AppNameMatcher
             .Concat(apps.Where(app => !favorites.Any(app.IsSameApp)))
             .Select((app, index) => Compare(spoken, app, isFavorite: index < favorites.Count))
             .Where(candidate => candidate.Similarity >= OptionSimilarity)
-            .OrderByDescending(candidate => candidate.Similarity)];
+            .OrderByDescending(candidate => candidate.Similarity)
+
+            // "Visual Studio Code" antes de "Blend for Visual Studio".
+            .ThenByDescending(candidate => candidate.Name.StartsWith(spoken, StringComparison.Ordinal))];
 
         if (candidates.Count == 0)
         {

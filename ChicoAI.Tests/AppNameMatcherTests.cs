@@ -7,7 +7,7 @@ public sealed class AppNameMatcherTests
 {
     private static readonly AppEntry[] Apps = [.. new[]
     {
-        "7-Zip File Manager", "7-Zip Help", "Bloco de notas", "Calculadora", "Discord", "Excel", "Google Chrome",
+        "7-Zip File Manager", "7-Zip Help", "Blend for Visual Studio", "Bloco de notas", "Calculadora", "Discord", "Excel", "Google Chrome",
         "Gerenciador do Serviços de Informações da Internet (IIS)", "Microsoft Edge", "Microsoft Teams", "Microsoft To Do",
         "Narrador", "Outlook (classic)", "Outlook", "Paint", "Spotify",
         "Visual Studio Code", "Visual Studio Insiders", "WhatsApp", "Word"
@@ -64,7 +64,9 @@ public sealed class AppNameMatcherTests
         AppMatches matches = AppNameMatcher.Find("visual studio", Apps, []);
 
         Assert.False(matches.IsCertain);
-        Assert.Equal(["Visual Studio Code", "Visual Studio Insiders"], matches.Apps.Take(2).Select(app => app.Name));
+        Assert.Equal(
+            ["Visual Studio Code", "Visual Studio Insiders", "Blend for Visual Studio"],
+            matches.Apps.Select(app => app.Name));
     }
 
     [Fact]
