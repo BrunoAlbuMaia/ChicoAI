@@ -1,0 +1,110 @@
+# Fabrica a biblioteca de voz e a guarda em uma release própria, para o instalador do Chico levar pronta.
+# O TinyASR não publica versões compiladas. Só roda quando esta receita muda.
+name: TinyASR
+
+on:
+  push:
+    branches: [feature/voz]
+    paths: [.github/workflows/tinyasr.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Um commit fixo, para o código da biblioteca só mudar quando nós quisermos.
+  TINYASR_COMMIT: c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+  # Não pode começar com "v": essas tags publicam o Chico. Mudou o conteúdo, aumente o número.
+  RELEASE_TAG: tinyasr-1
+
+jobs:
+  # Compila código de fora, então não tem permissão para mudar o repositório.
+  compilar:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: dkaraush/tinyasr
+          ref: ${{ env.TINYASR_COMMIT }}
+          persist-credentials: false
+
+      # O runtime de C++ vai dentro da DLL, para funcionar em um computador limpo.
+      - name: Compilar
+        shell: pwsh
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rustc --version
+          cargo rustc --release --features c-api --crate-type cdylib --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Falhou: compilação' }
+
+      - name: Juntar os arquivos
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $folder = New-Item -ItemType Directory pacote
+
+          function Expand-GZip([string]$source, [string]$target) {
+            $from = [IO.File]::OpenRead((Resolve-Path $source))
+            $gzip = [IO.Compression.GZipStream]::new($from, [IO.Compression.CompressionMode]::Decompress)
+            $to = [IO.File]::Create((Join-Path $folder $target))
+            $gzip.CopyTo($to)
+            $to.Dispose(); $gzip.Dispose(); $from.Dispose()
+          }
+
+          Copy-Item target/x86_64-pc-windows-msvc/release/tinyasr.dll $folder
+          Expand-GZip models/en-es-it-pt.tzf.gz en-es-it-pt.tzf
+          Expand-GZip models/silero_vad.onnx.gz silero_vad.onnx
+          Copy-Item LICENSE (Join-Path $folder 'LICENSE-tinyasr.txt')
+          Invoke-WebRequest https://raw.githubusercontent.com/snakers4/silero-vad/master/LICENSE `
+            -OutFile (Join-Path $folder 'LICENSE-silero-vad.txt')
+
+      - name: Conferir a biblioteca
+        shell: pwsh
+        run: |
+          $dll = (Resolve-Path pacote/tinyasr.dll).Path
+          $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($dll))
+          if ($text -match '(?i)vcruntime\d+\.dll') { throw 'A DLL depende do runtime de C++.' }
+
+          Add-Type -Namespace Voz -Name Native -MemberDefinition @"
+          [DllImport(@"$dll", CallingConvention = CallingConvention.Cdecl)]
+          public static extern uint tinyasr_version();
+          "@
+          $version = [Voz.Native]::tinyasr_version()
+          if ($version -ne 10) { throw "Versão inesperada da biblioteca: $version" }
+
+          Compress-Archive pacote/* tinyasr-win-x64.zip
+          Get-ChildItem pacote | Format-Table Name, Length
+          Get-FileHash tinyasr-win-x64.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tinyasr
+          path: tinyasr-win-x64.zip
+          if-no-files-found: error
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: tinyasr
+
+      # Nunca troca uma release que já existe, nem vira a mais recente, que é a do Chico.
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            echo "A release $RELEASE_TAG já existe. Aumente o número para publicar outra."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" tinyasr-win-x64.zip --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Biblioteca de voz $RELEASE_TAG" \
+            --notes "Usada para montar o instalador do Chico. Não é o Chico: não precisa baixar. TinyASR (Apache 2.0), commit $TINYASR_COMMIT, e Silero VAD (MIT)."

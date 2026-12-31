@@ -28,6 +28,7 @@ public sealed class ChicoReminderTests
             new ReminderViewModel(_service, _time),
             new AlertViewModel(_service, _sound, _settings, _time),
             new FakeApps().CreateSearch(),
+            new VoiceViewModel(new ControlledVoiceListener(), new FakeApps(), _time),
             _time);
     }
 

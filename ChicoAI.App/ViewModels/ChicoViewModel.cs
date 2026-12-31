@@ -29,6 +29,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         ReminderViewModel newReminder,
         AlertViewModel alerts,
         SearchViewModel search,
+        VoiceViewModel voice,
         TimeProvider time)
     {
         Config = config;
@@ -43,6 +44,11 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Alerts.Unanswered += OnAlertUnanswered;
         Search = search;
         Search.Opened += OnAppOpened;
+        Voice = voice;
+        Voice.PropertyChanged += OnVoiceChanged;
+        Voice.Opened += OnVoiceOpened;
+        Voice.Answered += OnVoiceAnswered;
+        Voice.Canceled += OnVoiceCanceled;
         _time = time;
         Chat.PropertyChanged += OnChatChanged;
         _settingsManager = settingsManager;
@@ -70,6 +76,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     /// <summary>O conteúdo da busca rápida.</summary>
     public SearchViewModel Search { get; }
 
+    /// <summary>O pedido falado.</summary>
+    public VoiceViewModel Voice { get; }
+
     /// <summary>As escolhas em uso, para a tela do Chico segui-las.</summary>
     public AppSettings Settings => _settingsManager.Current;
 
@@ -90,10 +99,6 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial bool IsVisible { get; private set; } = true;
 
-    /// <summary>Só a escolha mostrada na tela: nesta fase, nada acessa o microfone.</summary>
-    [ObservableProperty]
-    public partial bool IsMicrophoneMuted { get; private set; } = true;
-
     public void Dispose()
     {
         Chat.PropertyChanged -= OnChatChanged;
@@ -103,6 +108,10 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Alerts.Arrived -= OnAlertArrived;
         Alerts.Unanswered -= OnAlertUnanswered;
         Search.Opened -= OnAppOpened;
+        Voice.PropertyChanged -= OnVoiceChanged;
+        Voice.Opened -= OnVoiceOpened;
+        Voice.Answered -= OnVoiceAnswered;
+        Voice.Canceled -= OnVoiceCanceled;
         _inactivityTimer.Elapsed -= OnInactivityElapsed;
         _settingsManager.Changed -= OnSettingsChanged;
     }
@@ -116,6 +125,12 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     partial void OnModeChanged(WindowMode oldValue, WindowMode newValue)
     {
+        // O microfone nunca fica aberto atrás de um painel que não mostra isso.
+        if (IsPanelOpen && newValue is not WindowMode.Chat)
+        {
+            Voice.Cancel();
+        }
+
         // Ao fechar, e não ao abrir, para a lista de apps e os ícones não ficarem na memória.
         if (oldValue is WindowMode.Search)
         {
@@ -150,10 +165,23 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void ToggleMicrophone()
+    private void ToggleVoice()
     {
-        IsMicrophoneMuted = !IsMicrophoneMuted;
-        RegisterInteraction();
+        if (Voice.IsBusy)
+        {
+            Voice.Cancel();
+            return;
+        }
+
+        IsVisible = true;
+
+        // Na pílula, os olhos e a largura mostram que ele está ouvindo. O chat tem o próprio microfone.
+        if (Mode is not WindowMode.Chat)
+        {
+            Mode = WindowMode.Pill;
+        }
+
+        Voice.ListenCommand.Execute(null);
     }
 
     [RelayCommand]
@@ -271,11 +299,17 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         RegisterInteraction();
     }
 
-    /// <summary>O que o Esc faz: volta da escolha de um app para os favoritos ou, no resto, recolhe o Chico.</summary>
+    /// <summary>
+    /// O que o Esc faz: desiste do pedido falado, volta da escolha de um app para os favoritos ou, no resto, recolhe o Chico.
+    /// </summary>
     [RelayCommand]
     private void GoBack()
     {
-        if (Mode is WindowMode.Search && Search.IsAdding)
+        if (Voice.IsBusy)
+        {
+            Voice.Cancel();
+        }
+        else if (Mode is WindowMode.Search && Search.IsAdding)
         {
             Search.ResetCommand.Execute(null);
         }
@@ -300,6 +334,8 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         if (IsVisible)
         {
+            Voice.Cancel();
+
             // Recolhe antes, para voltar como pílula. Um alerta que a pessoa ainda não viu aparece primeiro.
             Collapse();
             IsVisible = Mode is WindowMode.Alert;
@@ -339,9 +375,60 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Como os olhos ficam quando nada passageiro acontece. O lembrete sem resposta vem primeiro.</summary>
+    private void OnVoiceChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(VoiceViewModel.IsListening) or nameof(VoiceViewModel.IsThinking))
+        {
+            SetState(RestingState());
+        }
+    }
+
+    private async void OnVoiceOpened(object? sender, EventArgs e)
+    {
+        if (!OpenWaitingAlert())
+        {
+            await SmileAsync();
+        }
+    }
+
+    private void OnVoiceAnswered(object? sender, VoiceAnswer answer)
+    {
+        IsVisible = true;
+        Search.ShowAnswer(answer);
+        Mode = WindowMode.Search;
+        RegisterInteraction();
+    }
+
+    private void OnVoiceCanceled(object? sender, EventArgs e) => OpenWaitingAlert();
+
+    /// <summary>Abre o alerta que chegou enquanto a pessoa falava. Com um painel aberto, ele espera o painel fechar.</summary>
+    private bool OpenWaitingAlert()
+    {
+        if (!_hasUnseenAlert || IsPanelOpen)
+        {
+            return false;
+        }
+
+        OpenAlert();
+        return true;
+    }
+
+    /// <summary>
+    /// Como os olhos ficam quando nada passageiro acontece. O microfone aberto vem primeiro, para nunca passar
+    /// despercebido, e depois o lembrete sem resposta.
+    /// </summary>
     private AgentState RestingState()
     {
+        if (Voice.IsListening)
+        {
+            return AgentState.Listening;
+        }
+
+        if (Voice.IsThinking)
+        {
+            return AgentState.Thinking;
+        }
+
         if (Alerts.Current is not null)
         {
             return AgentState.Alert;
@@ -375,7 +462,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     private void OnAlertArrived(object? sender, EventArgs e)
     {
-        if (!IsPanelOpen)
+        if (!IsPanelOpen && !Voice.IsBusy)
         {
             OpenAlert();
         }
@@ -443,10 +530,10 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     {
         int minutes = Settings.SleepAfterMinutes;
 
-        // Fora da pílula ou pensando, ele está em uso. Em alerta, espera a pessoa. Escondido ou dormindo, não há o que contar. Zero é nunca.
+        // Fora da pílula, ouvindo ou pensando, ele está em uso. Em alerta, espera a pessoa. Escondido ou dormindo, não há o que contar. Zero é nunca.
         bool shouldCount = IsVisible
             && Mode is WindowMode.Pill
-            && State is not (AgentState.Sleeping or AgentState.Thinking or AgentState.Alert)
+            && State is not (AgentState.Sleeping or AgentState.Listening or AgentState.Thinking or AgentState.Alert)
             && minutes > 0;
 
         if (!shouldCount)

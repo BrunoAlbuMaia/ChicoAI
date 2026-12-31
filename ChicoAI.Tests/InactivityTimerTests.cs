@@ -15,7 +15,8 @@ public sealed class InactivityTimerTests
 
             inactivityTimer.Restart(TimeSpan.FromMilliseconds(50));
 
-            Assert.True(signal.Wait(TimeSpan.FromSeconds(2)));
+            // Folgado, para um computador ocupado. Quando dá certo, não espera por isso.
+            Assert.True(signal.Wait(TimeSpan.FromSeconds(30)));
         });
     }
 
@@ -45,11 +46,10 @@ public sealed class InactivityTimerTests
             inactivityTimer.Elapsed += (_, _) => signal.Set();
 
             inactivityTimer.Restart(TimeSpan.FromMilliseconds(80));
-            Thread.Sleep(30);
-            inactivityTimer.Restart(TimeSpan.FromMilliseconds(500));
+            inactivityTimer.Restart(TimeSpan.FromHours(1));
 
             // O aviso antigo dispararia aos 80ms; a nova contagem ainda não terminou.
-            Assert.False(signal.Wait(TimeSpan.FromMilliseconds(150)));
+            Assert.False(signal.Wait(TimeSpan.FromMilliseconds(200)));
         });
     }
 

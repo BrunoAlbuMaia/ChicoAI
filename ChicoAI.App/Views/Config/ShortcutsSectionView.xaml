@@ -23,7 +23,7 @@
 
         <DataTemplate DataType="{x:Type config:ShortcutViewModel}">
             <!-- Mais baixa que as outras, para todos os atalhos caberem sem rolar. -->
-            <HeaderedContentControl Height="48"
+            <HeaderedContentControl Height="40"
                                     Style="{StaticResource ConfigRow}"
                                     Header="{Binding Shortcut.Name, Mode=OneTime}"
                                     Tag="{Binding Shortcut.Help, Mode=OneTime}">

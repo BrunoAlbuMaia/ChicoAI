@@ -40,6 +40,7 @@ public partial class ChicoWindow : Window
         base.OnSourceInitialized(e);
         WindowStyling.HideFromAltTab(this);
         ListenWhenFocused(_shortcuts.Back, _viewModel.GoBackCommand);
+        ListenEverywhere(_shortcuts.Voice, null, _viewModel.ToggleVoiceCommand);
         ListenEverywhere(_shortcuts.Translator, WindowMode.Translator, _viewModel.ToggleTranslatorCommand);
         ListenEverywhere(_shortcuts.Reminder, WindowMode.Reminder, _viewModel.ToggleReminderCommand);
         ListenEverywhere(_shortcuts.Search, WindowMode.Search, _viewModel.ToggleSearchCommand);
@@ -71,6 +72,12 @@ public partial class ChicoWindow : Window
         }
         else if (e.PropertyName is nameof(ChicoViewModel.State))
         {
+            // Com o teclado aqui, o Esc desiste, e o Windows deixa o app pedido abrir na frente.
+            if (_viewModel.State is AgentState.Listening)
+            {
+                Activate();
+            }
+
             UpdateIsland();
         }
         else if (e.PropertyName is nameof(ChicoViewModel.Settings))
@@ -152,7 +159,7 @@ public partial class ChicoWindow : Window
         InputBindings.Add(new KeyBinding { Modifiers = modifier, Key = key, Command = command });
     }
 
-    private void ListenEverywhere(ShortcutViewModel shortcut, WindowMode panel, ICommand toggle)
+    private void ListenEverywhere(ShortcutViewModel shortcut, WindowMode? panel, ICommand toggle)
     {
         var (modifier, key) = KeysOf(shortcut);
         var hotkey = new GlobalHotkey(this, modifier, key, () => OnHotkey(panel, toggle));
@@ -163,7 +170,7 @@ public partial class ChicoWindow : Window
         ListenWhenFocused(shortcut, toggle);
     }
 
-    private void OnHotkey(WindowMode panel, ICommand toggle)
+    private void OnHotkey(WindowMode? panel, ICommand toggle)
     {
         // Aberto, mas atrás de outro programa: a pessoa quer voltar a escrever nele, e não fechá-lo.
         if (_viewModel.Mode == panel && !IsActive)
