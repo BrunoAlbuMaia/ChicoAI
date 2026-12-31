@@ -33,6 +33,7 @@ public sealed class ChicoVoiceTests : IDisposable
             new AlertViewModel(_reminders, new FakeReminderSound(), settings, _time),
             _apps.CreateSearch(),
             new VoiceViewModel(_listener, _apps, _time),
+            new SelectionViewModel(new FakeSelectedText(), new ControlledTranslatorService()),
             _time);
     }
 

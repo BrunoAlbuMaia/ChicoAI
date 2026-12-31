@@ -30,6 +30,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         AlertViewModel alerts,
         SearchViewModel search,
         VoiceViewModel voice,
+        SelectionViewModel selection,
         TimeProvider time)
     {
         Config = config;
@@ -49,6 +50,11 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Voice.Opened += OnVoiceOpened;
         Voice.Answered += OnVoiceAnswered;
         Voice.Canceled += OnVoiceCanceled;
+        Selection = selection;
+        Selection.PropertyChanged += OnSelectionChanged;
+        Selection.Replaced += OnSelectionReplaced;
+        Selection.Answered += OnSelectionAnswered;
+        Selection.Canceled += OnSelectionCanceled;
         _time = time;
         Chat.PropertyChanged += OnChatChanged;
         _settingsManager = settingsManager;
@@ -79,6 +85,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     /// <summary>O pedido falado.</summary>
     public VoiceViewModel Voice { get; }
 
+    /// <summary>A tradução do texto selecionado em outro programa.</summary>
+    public SelectionViewModel Selection { get; }
+
     /// <summary>As escolhas em uso, para a tela do Chico segui-las.</summary>
     public AppSettings Settings => _settingsManager.Current;
 
@@ -94,6 +103,9 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     /// <summary>Um alerta fica na frente mesmo se a pessoa não quiser o Chico sempre lá.</summary>
     public bool StaysOnTop => Settings.AlwaysOnTop || Mode is WindowMode.Alert;
+
+    /// <summary>Falso quando o painel deve abrir sem tirar o teclado de quem está escrevendo em outro programa.</summary>
+    public bool TakesKeyboard { get; private set; } = true;
 
     /// <summary>Falso quando o Chico está escondido, só com o ícone perto do relógio.</summary>
     [ObservableProperty]
@@ -112,6 +124,11 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         Voice.Opened -= OnVoiceOpened;
         Voice.Answered -= OnVoiceAnswered;
         Voice.Canceled -= OnVoiceCanceled;
+        Selection.PropertyChanged -= OnSelectionChanged;
+        Selection.Replaced -= OnSelectionReplaced;
+        Selection.Answered -= OnSelectionAnswered;
+        Selection.Canceled -= OnSelectionCanceled;
+        Selection.Cancel();
         _inactivityTimer.Elapsed -= OnInactivityElapsed;
         _settingsManager.Changed -= OnSettingsChanged;
     }
@@ -182,6 +199,28 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         }
 
         Voice.ListenCommand.Execute(null);
+    }
+
+    /// <summary>Alt+E: troca o texto selecionado pelo inglês ou, já traduzindo, desiste.</summary>
+    [RelayCommand]
+    private void TranslateSelectionToEnglish() => StartOrCancelSelection(Selection.ReplaceWithEnglishCommand);
+
+    /// <summary>Alt+P: mostra em português o texto selecionado ou, já traduzindo, desiste.</summary>
+    [RelayCommand]
+    private void TranslateSelectionToPortuguese() => StartOrCancelSelection(Selection.ShowInPortugueseCommand);
+
+    private void StartOrCancelSelection(IAsyncRelayCommand command)
+    {
+        if (Selection.IsBusy)
+        {
+            Selection.Cancel();
+            return;
+        }
+
+        // Os olhos mostram o andamento, então ele precisa estar à vista.
+        Voice.Cancel();
+        IsVisible = true;
+        command.Execute(null);
     }
 
     [RelayCommand]
@@ -300,7 +339,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// O que o Esc faz: desiste do pedido falado, volta da escolha de um app para os favoritos ou, no resto, recolhe o Chico.
+    /// O que o Esc faz: desiste do pedido em andamento, volta da escolha de um app para os favoritos ou, no resto, recolhe o Chico.
     /// </summary>
     [RelayCommand]
     private void GoBack()
@@ -308,6 +347,10 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         if (Voice.IsBusy)
         {
             Voice.Cancel();
+        }
+        else if (Selection.IsBusy)
+        {
+            Selection.Cancel();
         }
         else if (Mode is WindowMode.Search && Search.IsAdding)
         {
@@ -335,6 +378,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         if (IsVisible)
         {
             Voice.Cancel();
+            Selection.Cancel();
 
             // Recolhe antes, para voltar como pílula. Um alerta que a pessoa ainda não viu aparece primeiro.
             Collapse();
@@ -383,13 +427,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async void OnVoiceOpened(object? sender, EventArgs e)
-    {
-        if (!OpenWaitingAlert())
-        {
-            await SmileAsync();
-        }
-    }
+    private async void OnVoiceOpened(object? sender, EventArgs e) => await SmileOrOpenAlertAsync();
 
     private void OnVoiceAnswered(object? sender, VoiceAnswer answer)
     {
@@ -401,7 +439,29 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     private void OnVoiceCanceled(object? sender, EventArgs e) => OpenWaitingAlert();
 
-    /// <summary>Abre o alerta que chegou enquanto a pessoa falava. Com um painel aberto, ele espera o painel fechar.</summary>
+    private void OnSelectionChanged(object? sender, PropertyChangedEventArgs e) => SetState(RestingState());
+
+    private async void OnSelectionReplaced(object? sender, EventArgs e) => await SmileOrOpenAlertAsync();
+
+    private void OnSelectionAnswered(object? sender, SelectionAnswer answer)
+    {
+        Translator.Show(answer);
+        TakesKeyboard = !answer.IsQuiet;
+        OpenTranslator();
+        TakesKeyboard = true;
+    }
+
+    private void OnSelectionCanceled(object? sender, EventArgs e) => OpenWaitingAlert();
+
+    private async Task SmileOrOpenAlertAsync()
+    {
+        if (!OpenWaitingAlert())
+        {
+            await SmileAsync();
+        }
+    }
+
+    /// <summary>Abre o alerta que chegou no meio de um pedido. Com um painel aberto, ele espera o painel fechar.</summary>
     private bool OpenWaitingAlert()
     {
         if (!_hasUnseenAlert || IsPanelOpen)
@@ -424,7 +484,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
             return AgentState.Listening;
         }
 
-        if (Voice.IsThinking)
+        if (Voice.IsThinking || Selection.IsBusy)
         {
             return AgentState.Thinking;
         }
@@ -462,7 +522,7 @@ public sealed partial class ChicoViewModel : ObservableObject, IDisposable
 
     private void OnAlertArrived(object? sender, EventArgs e)
     {
-        if (!IsPanelOpen && !Voice.IsBusy)
+        if (!IsPanelOpen && !Voice.IsBusy && !Selection.IsBusy)
         {
             OpenAlert();
         }

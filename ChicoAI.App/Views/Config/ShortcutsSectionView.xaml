@@ -8,7 +8,7 @@
 
         <DataTemplate x:Key="Key">
             <Border MinWidth="28"
-                    Height="28"
+                    Height="24"
                     Margin="4,0,0,0"
                     Background="{StaticResource ButtonPressedBrush}"
                     CornerRadius="8"
@@ -23,7 +23,7 @@
 
         <DataTemplate DataType="{x:Type config:ShortcutViewModel}">
             <!-- Mais baixa que as outras, para todos os atalhos caberem sem rolar. -->
-            <HeaderedContentControl Height="40"
+            <HeaderedContentControl Height="31"
                                     Style="{StaticResource ConfigRow}"
                                     Header="{Binding Shortcut.Name, Mode=OneTime}"
                                     Tag="{Binding Shortcut.Help, Mode=OneTime}">
